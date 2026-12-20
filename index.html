@@ -7,14 +7,26 @@
     <meta name="robots" content="index, follow" />
     <meta name="google-site-verification" content="QLS_QN9Lo8XWMUp37ox5agv7CCEX2K4q7QfQ6JCYgjw" />
     <link rel="canonical" href="https://hollerfast.github.io/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#16805b" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="HollerFast" />
     <meta property="og:title" content="HollerFast — AI Customer Communication for Plumbing &amp; HVAC" />
     <meta property="og:description" content="Keep up with customer texts, leads, appointments, and follow-ups with AI auto-replies built for plumbing and HVAC companies." />
     <meta property="og:url" content="https://hollerfast.github.io/" />
-    <meta name="twitter:card" content="summary" />
+    <meta property="og:image" content="https://hollerfast.github.io/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="HollerFast — AI texting for plumbing and HVAC" />
+    <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="HollerFast — AI Customer Communication for Plumbing &amp; HVAC" />
     <meta name="twitter:description" content="Shared SMS inbox, instant AI auto-replies, leads, appointments, and follow-ups for plumbing and HVAC companies." />
+    <meta name="twitter:image" content="https://hollerfast.github.io/og-image.png" />
     <title>HollerFast — Customer communication for plumbing and HVAC companies</title>
     <script type="application/ld+json">
       {
@@ -24,6 +36,7 @@
         "applicationCategory": "BusinessApplication",
         "operatingSystem": "Web",
         "url": "https://hollerfast.github.io/",
+        "image": "https://hollerfast.github.io/og-image.png",
         "description": "AI customer communication software for plumbing and HVAC companies with a shared SMS inbox, instant auto-replies, lead tracking, appointments, and follow-ups.",
         "offers": [
           { "@type": "Offer", "name": "Starter", "price": "149", "priceCurrency": "USD" },
@@ -33,6 +46,8 @@
         "creator": {
           "@type": "Organization",
           "name": "HollerFast",
+          "url": "https://hollerfast.github.io/",
+          "logo": "https://hollerfast.github.io/favicon-512x512.png",
           "email": "dylonmarks@gmail.com"
         }
       }
@@ -65,8 +80,7 @@
       .header { position: sticky; top: 0; z-index: 30; height: 4rem; display: flex; align-items: center; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.92); backdrop-filter: blur(8px); }
       .header-inner { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
       .brand { display: flex; align-items: center; gap: .55rem; font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; }
-      .brand-mark { width: 2.1rem; height: 2.1rem; display: grid; place-items: center; border-radius: .55rem; background: var(--primary); color: white; }
-      .brand-mark svg { width: 1.35rem; height: 1.35rem; }
+      .brand-mark { width: 2.15rem; height: 2.15rem; display: block; flex-shrink: 0; border-radius: .5rem; }
       nav { display: none; align-items: center; gap: 2rem; font-size: .875rem; font-weight: 600; color: var(--muted-foreground); }
       nav a:hover { color: var(--foreground); }
       .header-actions { display: flex; align-items: center; gap: .25rem; }
@@ -350,9 +364,7 @@
       <header class="header">
         <div class="header-inner mx-auto max-w-6xl px-4">
           <a class="brand" href="#" aria-label="HollerFast home">
-            <span class="brand-mark" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v5l4 2v11"/><path d="M18 3v5l-4 2v11"/><path d="M8 8h8"/></svg>
-            </span>
+            <img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />
             HollerFast
           </a>
           <nav aria-label="Main">
@@ -473,7 +485,7 @@
 
       <footer>
         <div class="footer-inner mx-auto max-w-6xl px-4">
-          <a class="brand" href="#"><span class="brand-mark" aria-hidden="true">H</span>HollerFast</a>
+          <a class="brand" href="#"><img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />HollerFast</a>
           <div class="footer-meta">
             <p>Questions? Email <a class="footer-email" href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a></p>
             <p>Early preview. Sample data only — no messages are sent to real customers.</p>
@@ -484,7 +496,7 @@
 
     <dialog class="demo-modal" id="demo-modal">
       <div class="modal-header">
-        <div class="brand"><span class="brand-mark" aria-hidden="true">H</span>HollerFast Demo</div>
+        <div class="brand"><img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />HollerFast Demo</div>
         <button class="modal-close" type="button" data-close="demo-modal" aria-label="Close demo">×</button>
       </div>
       <div class="dashboard">
