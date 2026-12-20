@@ -172,6 +172,7 @@
       .auth-error { display: none; margin-top: .75rem; border-radius: .55rem; background: #fff0ef; padding: .75rem; color: #9c2c22; font-size: .875rem; }
       .ai-status { padding: .5rem .75rem; color: var(--muted-foreground); font-size: .78rem; line-height: 1.45; }
       .ai-status.error { color: #9c2c22; }
+      .ai-status.urgent { color: #8a3f00; font-weight: 700; }
       .ai-status.ready { color: var(--success); }
       .cta-wrap { padding: 0 1rem 4rem; }
       .cta { border-radius: 1.5rem; background: var(--forest); padding: 3.5rem 1.5rem; text-align: center; color: white; box-shadow: 0 20px 50px rgba(24,59,43,.16); }
@@ -644,7 +645,11 @@
         services: "Plumbing, HVAC, drain cleaning, repairs, maintenance",
         serviceArea: "Your local service area",
         businessHours: "Monday–Friday, 8:00 AM–5:00 PM",
-        aiTone: "Friendly and professional"
+        aiTone: "Friendly and professional",
+        dispatchFee: "",
+        afterHoursPolicy: "",
+        paymentOptions: "",
+        faqs: ""
       };
       const leadStages = ["New", "Contacted", "Qualified", "Quoted", "Booked", "Follow-up", "Closed"];
       const pricingPlans = [
@@ -756,6 +761,7 @@
       let activeConversation = 0;
       let currentView = "inbox";
       let inboxQuery = "";
+      let aiMaxMessages = 8;
       let landingInterval = "monthly";
       let billingInterval = "monthly";
       let pendingCheckout = null;
@@ -1138,12 +1144,22 @@
         refreshAIStatus();
       }
 
+      function businessPayload() {
+        const s = profile?.settings || defaultSettings;
+        return {
+          company: profile.company,
+          services: s.services || "",
+          serviceArea: s.serviceArea || "",
+          businessHours: s.businessHours || "",
+          aiTone: s.aiTone || "",
+          dispatchFee: s.dispatchFee || "",
+          afterHoursPolicy: s.afterHoursPolicy || "",
+          paymentOptions: s.paymentOptions || "",
+          faqs: s.faqs || ""
+        };
+      }
+
       async function requestPublicAI(payload) {
-        const availability = await fetch(`${aiApiUrl}/api/ai-status`);
-        const aiStatus = await availability.json();
-        if (!availability.ok || !aiStatus.available) {
-          throw new Error(aiStatus.message || "Public AI is unavailable.");
-        }
         const response = await fetch(`${aiApiUrl}/api/ai-reply`, {
           method: "POST",
           headers: await publicAIHeaders(),
@@ -1157,7 +1173,12 @@
         if (typeof result.reply !== "string" || !result.reply.trim()) {
           throw new Error("The public AI returned an empty reply. Try again.");
         }
-        return result.reply.trim();
+        return {
+          reply: result.reply.trim(),
+          urgent: Boolean(result.urgent),
+          needsOwner: Boolean(result.needsOwner),
+          guardrailTriggered: Boolean(result.guardrailTriggered)
+        };
       }
 
       async function requestBusinessReply(conversation) {
@@ -1166,64 +1187,71 @@
           if (direction === "in") lastIncoming = index;
         });
         if (lastIncoming < 0) throw new Error("This conversation has no customer message to respond to.");
-        const messages = conversation.messages.slice(0, lastIncoming + 1).slice(-8).map(([direction, text]) => ({
+        const messages = conversation.messages.slice(0, lastIncoming + 1).slice(-aiMaxMessages).map(([direction, text]) => ({
           role: direction === "in" ? "user" : "assistant",
           content: text
         }));
         return requestPublicAI({
           messages,
-          business: {
-            company: profile.company,
-            services: profile.settings.services,
-            serviceArea: profile.settings.serviceArea,
-            businessHours: profile.settings.businessHours,
-            aiTone: profile.settings.aiTone
-          }
+          business: businessPayload()
         });
       }
 
       async function requestCustomerReply(conversation) {
-        const conversationHistory = conversation.messages.slice(-8).map(([direction, text]) => ({
+        const conversationHistory = conversation.messages.slice(-aiMaxMessages).map(([direction, text]) => ({
           speaker: direction === "in" ? "customer" : "company",
           text
         }));
-        return requestPublicAI({
+        const result = await requestPublicAI({
           mode: "customer",
           conversation: conversationHistory,
-          business: {
-            company: profile.company,
-            services: profile.settings.services,
-            serviceArea: profile.settings.serviceArea,
-            businessHours: profile.settings.businessHours,
-            aiTone: profile.settings.aiTone
-          }
+          business: businessPayload()
         });
+        return result.reply;
       }
 
       async function sendCustomerMessage(conversation, text) {
         const status = document.getElementById("ai-status");
         const form = document.getElementById("customer-message-form");
         form?.querySelectorAll("input, button").forEach(control => control.disabled = true);
-        status.className = "ai-status";
-        status.textContent = "Customer message added. HollerFast AI is responding…";
+        if (status) {
+          status.className = "ai-status";
+          status.textContent = "Customer message added. HollerFast AI is responding…";
+        }
         conversation.messages.push(["in", text]);
         conversation.unread = false;
         if (conversation.stage === "New") conversation.stage = "Contacted";
         saveData();
         try {
-          const reply = await requestBusinessReply(conversation);
-          conversation.messages.push(["out", reply]);
+          const result = await requestBusinessReply(conversation);
+          conversation.messages.push(["out", result.reply]);
+          if (result.urgent) conversation.priority = true;
           saveData();
-          renderInbox();
+          if (currentView === "inbox") renderInbox();
           const updatedStatus = document.getElementById("ai-status");
-          updatedStatus.className = "ai-status ready";
-          updatedStatus.textContent = "HollerFast AI replied automatically.";
+          if (updatedStatus) {
+            if (result.urgent) {
+              updatedStatus.className = "ai-status urgent";
+              updatedStatus.textContent = "Emergency safety reply sent — thread marked Priority.";
+            } else if (result.guardrailTriggered) {
+              updatedStatus.className = "ai-status urgent";
+              updatedStatus.textContent = "Safe handoff sent — flagged for owner follow-up.";
+            } else if (result.needsOwner) {
+              updatedStatus.className = "ai-status urgent";
+              updatedStatus.textContent = "HollerFast AI replied and flagged this for owner follow-up.";
+            } else {
+              updatedStatus.className = "ai-status ready";
+              updatedStatus.textContent = "HollerFast AI replied automatically.";
+            }
+          }
         } catch (reason) {
           saveData();
-          renderInbox();
+          if (currentView === "inbox") renderInbox();
           const updatedStatus = document.getElementById("ai-status");
-          updatedStatus.className = "ai-status error";
-          updatedStatus.textContent = reason instanceof Error ? reason.message : "Could not generate an automatic AI reply.";
+          if (updatedStatus) {
+            updatedStatus.className = "ai-status error";
+            updatedStatus.textContent = reason instanceof Error ? reason.message : "Could not generate an automatic AI reply.";
+          }
         }
       }
 
@@ -1255,13 +1283,17 @@
 
       async function refreshAIStatus() {
         const status = document.getElementById("ai-status");
-        if (!status) return;
         try {
           const response = await fetch(`${aiApiUrl}/api/ai-status`);
           const result = await response.json();
+          if (Number.isInteger(result.maxMessages) && result.maxMessages >= 8) {
+            aiMaxMessages = Math.min(result.maxMessages, 16);
+          }
+          if (!status) return;
           status.className = result.available ? "ai-status ready" : "ai-status";
           status.textContent = result.message || "Public AI status unavailable.";
         } catch {
+          if (!status) return;
           status.className = "ai-status error";
           status.textContent = "Public AI service unavailable.";
         }
@@ -1274,13 +1306,12 @@
           const response = await fetch(`${aiApiUrl}/api/ai-status`);
           const result = await response.json();
           if (!response.ok) throw new Error("Could not check public AI status.");
+          if (Number.isInteger(result.maxMessages) && result.maxMessages >= 8) {
+            aiMaxMessages = Math.min(result.maxMessages, 16);
+          }
           icon.className = `status-icon ${result.available ? "ready" : "pending"}`;
           note.className = result.available ? "status-note ready" : "status-note";
-          note.textContent = result.available
-            ? "Ready for public AI"
-            : result.status === "model_missing"
-              ? "Download the model to enable"
-              : "Install Ollama to enable";
+          note.textContent = result.available ? "Ready for public AI" : "Temporarily unavailable";
         } catch {
           icon.className = "status-icon pending";
           note.className = "status-note";
@@ -1439,7 +1470,7 @@
       }
 
       function renderSettings() {
-        const settings = profile.settings || defaultSettings;
+        const settings = { ...defaultSettings, ...(profile.settings || {}) };
         const tones = ["Friendly and professional", "Warm and reassuring", "Short and direct"];
         dashboardContent.innerHTML = `
           <form class="settings-form" id="company-settings-form">
@@ -1448,7 +1479,11 @@
             <label for="settings-area">Service area<input id="settings-area" maxlength="120" value="${escapeHtml(settings.serviceArea)}" placeholder="Cities or ZIP codes"></label>
             <label for="settings-hours">Business hours<input id="settings-hours" maxlength="120" value="${escapeHtml(settings.businessHours)}"></label>
             <label for="settings-tone">AI reply style<select id="settings-tone">${tones.map(tone => `<option ${settings.aiTone === tone ? "selected" : ""}>${tone}</option>`).join("")}</select></label>
-            <p class="demo-tools-description">These account settings guide how HollerFast AI automatically replies to your customers.</p>
+            <label for="settings-dispatch-fee">Dispatch / diagnostic fee (optional)<input id="settings-dispatch-fee" maxlength="120" value="${escapeHtml(settings.dispatchFee)}" placeholder="e.g. $89 diagnostic fee, waived with repair"></label>
+            <label for="settings-after-hours">After-hours &amp; emergency policy (optional)<textarea id="settings-after-hours" maxlength="240" placeholder="e.g. 24/7 emergency service for no-heat and active leaks; calls after 6 PM return next morning.">${escapeHtml(settings.afterHoursPolicy)}</textarea></label>
+            <label for="settings-payments">Payment &amp; financing options (optional)<input id="settings-payments" maxlength="240" value="${escapeHtml(settings.paymentOptions)}" placeholder="e.g. Cards, checks, and monthly financing available"></label>
+            <label for="settings-faqs">FAQs &amp; extra facts (optional)<textarea id="settings-faqs" maxlength="1000" placeholder="e.g. Licensed &amp; insured. We service Carrier, Trane, Rheem, and Rinnai. 1-year workmanship warranty.">${escapeHtml(settings.faqs)}</textarea></label>
+            <p class="demo-tools-description">These account settings guide how HollerFast AI automatically replies to your customers. Only exact dollar amounts entered here (like a dispatch fee) are allowed in AI replies.</p>
             <button class="button button-primary" type="submit">Save company setup</button>
             <p id="settings-save-status" class="settings-save-status" role="status"></p>
           </form>`;
@@ -1461,12 +1496,16 @@
               services: document.getElementById("settings-services").value.trim(),
               serviceArea: document.getElementById("settings-area").value.trim(),
               businessHours: document.getElementById("settings-hours").value.trim(),
-              aiTone: document.getElementById("settings-tone").value
+              aiTone: document.getElementById("settings-tone").value,
+              dispatchFee: document.getElementById("settings-dispatch-fee").value.trim(),
+              afterHoursPolicy: document.getElementById("settings-after-hours").value.trim(),
+              paymentOptions: document.getElementById("settings-payments").value.trim(),
+              faqs: document.getElementById("settings-faqs").value.trim()
             };
             updateProfileBar();
             const saved = await saveData();
-            if (!saved) throw new Error("The cloud save did not complete.");
-            saveStatus.textContent = "Saved securely to Supabase.";
+            if (!saved) throw new Error(isGuestDemo ? "Could not save in this browser." : "The cloud save did not complete.");
+            saveStatus.textContent = isGuestDemo ? "Saved in this browser." : "Saved securely to Supabase.";
           } catch (reason) {
             saveStatus.textContent = reason instanceof Error ? `Could not save: ${reason.message}` : "Could not save these settings.";
           }
