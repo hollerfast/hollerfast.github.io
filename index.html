@@ -1049,7 +1049,7 @@
         }
       }
 
-      function renderInbox() {
+      function renderInbox(options = {}) {
         const conversations = accountData?.conversations || [];
         if (!conversations.length) {
           dashboardContent.innerHTML = `<article class="data-card"><strong>No texts yet</strong><p>Choose “Fake incoming text” to add your first sample customer message.</p></article>`;
@@ -1141,7 +1141,7 @@
         document.getElementById("generate-customer-message").addEventListener("click", async () => {
           await generateCustomerMessage(conversation);
         });
-        refreshAIStatus();
+        if (!options.skipStatusRefresh) refreshAIStatus();
       }
 
       function businessPayload() {
@@ -1227,7 +1227,7 @@
           conversation.messages.push(["out", result.reply]);
           if (result.urgent) conversation.priority = true;
           saveData();
-          if (currentView === "inbox") renderInbox();
+          if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
           if (updatedStatus) {
             if (result.urgent) {
@@ -1246,7 +1246,7 @@
           }
         } catch (reason) {
           saveData();
-          if (currentView === "inbox") renderInbox();
+          if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
           if (updatedStatus) {
             updatedStatus.className = "ai-status error";
