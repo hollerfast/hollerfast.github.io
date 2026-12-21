@@ -156,10 +156,11 @@
       .demo-scenario-bar { display: flex; align-items: end; gap: .65rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface); padding: .75rem; }
       .demo-scenario-bar label { display: grid; flex: 1; gap: .3rem; color: var(--muted-foreground); font-size: .75rem; font-weight: 700; }
       .demo-scenario-bar select { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .6rem; font: inherit; font-size: .85rem; }
-      .fake-text-form { display: grid; grid-template-columns: minmax(120px, .7fr) minmax(0, 1.5fr) minmax(110px, .7fr) auto; gap: .5rem; margin-bottom: .85rem; border: 1px dashed var(--border); border-radius: .7rem; background: var(--surface); padding: .75rem; }
+      .fake-text-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; border: 1px dashed var(--border); border-radius: .7rem; background: var(--surface); padding: .75rem; }
       .fake-text-form[hidden] { display: none; }
-      .fake-text-form input { min-width: 0; border: 1px solid var(--border); border-radius: .5rem; padding: .65rem; font: inherit; }
-      .fake-text-form .button { height: auto; min-height: 2.5rem; }
+      .fake-text-form input { min-width: 0; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .6rem .7rem; font: inherit; font-size: .85rem; }
+      .fake-text-form #new-text-message { grid-column: 1 / -1; }
+      .fake-text-form .button { grid-column: 1 / -1; justify-self: start; height: 2.4rem; padding-inline: 1rem; white-space: nowrap; }
       .stats-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .75rem; }
       .stats-card { border: 1px solid var(--border); border-radius: .75rem; background: white; padding: 1rem; }
       .stats-card strong { display: block; color: var(--primary); font-size: 1.65rem; }
@@ -211,13 +212,25 @@
       .conversation-badges span { display: inline-block; margin: 0; border-radius: 999px; background: var(--muted); padding: .15rem .45rem; color: var(--muted-foreground); font-size: .65rem; font-weight: 800; }
       .conversation-badges .unread-badge { background: #e4f2e9; color: var(--success); }
       .conversation-badges .priority-badge { background: #fff1d9; color: #885400; }
+      .conversation-badges .owner-badge { background: #ffe8d6; color: #9a3412; }
+      .conversation-badges .optout-badge { background: #fff0ef; color: #9c2c22; }
+      .inbox-top-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; flex-wrap: wrap; }
+      .inbox-top-bar span { color: var(--muted-foreground); font-size: .8rem; }
+      .thread-subbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; border-bottom: 1px solid var(--border); background: var(--surface); padding: .5rem .85rem; }
+      .thread-subbar .button { height: 2rem; padding-inline: .65rem; font-size: .74rem; white-space: nowrap; }
+      .reply-mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .55rem .75rem 0; border-top: 1px solid var(--border); }
+      .reply-mode-row button { border: 1px solid var(--border); border-radius: 999px; background: white; padding: .25rem .65rem; color: var(--muted-foreground); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
+      .reply-mode-row button.active { border-color: var(--primary); background: var(--accent); color: var(--forest); }
+      .conversation-pane .reply-form { border-top: 0; padding-top: .5rem; flex-wrap: wrap; align-items: center; }
+      .conversation-pane .reply-form input { flex: 1 1 100%; padding: .65rem .75rem; font-size: .88rem; }
+      .conversation-pane .reply-form .button { height: 2.4rem; padding-inline: .9rem; font-size: .82rem; white-space: nowrap; }
       .inbox-tools { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .65rem; border-bottom: 1px solid var(--border); }
       .inbox-tools input { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .65rem; font: inherit; font-size: .8rem; }
-      .thread-header { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--border); padding: .8rem 1rem; }
+      .thread-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--border); padding: .8rem 1rem; }
       .thread-header h3 { font-size: .95rem; }
       .thread-header p { margin-top: .2rem; color: var(--muted-foreground); font-size: .75rem; }
       .thread-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
-      .thread-actions .button { height: 2.2rem; padding-inline: .65rem; font-size: .75rem; }
+      .thread-actions .button { height: 2.2rem; padding-inline: .65rem; font-size: .75rem; white-space: nowrap; }
       .thread-stage { border: 1px solid var(--border); border-radius: .45rem; padding: .45rem; font: inherit; font-size: .75rem; }
       .inline-action-form { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)) auto; align-items: end; gap: .5rem; border-top: 1px solid var(--border); padding: .75rem; }
       .inline-action-form[hidden] { display: none; }
@@ -403,8 +416,8 @@
                 </div>
                 <div class="messages">
                   <p class="message message-in">There's water pooling under my kitchen sink. Can someone come today?</p>
-                  <p class="message message-out">Sorry to hear that, Maria. Turn the small valve under the sink clockwise to slow it down. We have an opening today between 1:00 and 3:00 PM.</p>
-                  <p class="message message-in">Yes please, hold it for me.</p>
+                  <p class="message message-out">Sorry to hear about the leak, Maria. I've flagged this for our team to review right away. What's the best address and phone number to reach you?</p>
+                  <p class="message message-in">418 Oak Ave, 555-0148 — thank you!</p>
                 </div>
                 <div class="preview-stats">
                   <div class="preview-stat"><strong>2</strong><span>Waiting for reply</span></div>
@@ -446,9 +459,9 @@
 
         <section id="pricing" class="py-16">
           <div class="mx-auto max-w-6xl px-4">
-            <p class="section-kicker">Pricing</p>
+            <p class="section-kicker">Planned launch pricing</p>
             <h2 class="section-title">Simple plans that pay for themselves in one job</h2>
-            <p class="section-intro">Transparent monthly pricing built for plumbing and HVAC shops. Checkout in this preview is simulated — no real card is charged.</p>
+            <p class="section-intro">Target pricing once live SMS rolls out after our early pilot. Right now you can test the AI responder, safety alerts, lead tracking, visits, and follow-ups live — checkout in this preview is simulated (no real card charged).</p>
             <div class="billing-toggle" role="group" aria-label="Billing interval">
               <button type="button" class="active" data-landing-interval="monthly">Monthly</button>
               <button type="button" data-landing-interval="annual">Annual <span class="save-pill">Save 20%</span></button>
@@ -693,7 +706,8 @@
           features: [
             "Everything in Growth",
             "Unlimited AI auto-replies",
-            "Multi-truck routing & unlimited seats",
+            "Route texts to the right tech",
+            "Unlimited team logins",
             "CRM sync (ServiceTitan, Jobber, Housecall Pro)",
             "Customer deposit & invoice text links"
           ]
@@ -951,6 +965,8 @@
           }
           if (typeof conversation.unread !== "boolean") conversation.unread = false;
           conversation.priority = Boolean(conversation.priority);
+          conversation.needsOwner = Boolean(conversation.needsOwner);
+          conversation.optedOut = Boolean(conversation.optedOut);
           conversation.estimatedValue = Number.isFinite(Number(conversation.estimatedValue)) ? Number(conversation.estimatedValue) : 0;
           if (typeof conversation.followUp !== "string") conversation.followUp = "";
         });
@@ -1051,8 +1067,55 @@
 
       function renderInbox(options = {}) {
         const conversations = accountData?.conversations || [];
+        const newTextBar = `
+          <div class="inbox-top-bar">
+            <span>Test as customer, reply as owner, or book sample visits &amp; follow-ups.</span>
+            <button class="button button-sm button-outline" id="toggle-new-text" type="button">+ New customer text</button>
+          </div>
+          <form class="fake-text-form" id="new-text-form" hidden>
+            <input id="new-text-name" type="text" required maxlength="60" placeholder="Customer name (e.g. Alex Rivera)">
+            <input id="new-text-subject" type="text" maxlength="60" placeholder="Subject (optional)">
+            <input id="new-text-message" type="text" required maxlength="500" placeholder="Customer text message…">
+            <button class="button button-sm button-primary" type="submit">Add &amp; reply</button>
+          </form>`;
+        function bindNewTextForm() {
+          const toggle = document.getElementById("toggle-new-text");
+          const form = document.getElementById("new-text-form");
+          if (!toggle || !form) return;
+          toggle.addEventListener("click", () => {
+            form.hidden = !form.hidden;
+            if (!form.hidden) document.getElementById("new-text-name")?.focus();
+          });
+          form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const name = document.getElementById("new-text-name").value.trim();
+            const message = document.getElementById("new-text-message").value.trim();
+            const subject = document.getElementById("new-text-subject").value.trim() || "New inquiry";
+            if (!name || !message) return;
+            const created = {
+              id: createId(),
+              name,
+              subject,
+              stage: "New",
+              unread: true,
+              priority: false,
+              needsOwner: false,
+              optedOut: false,
+              estimatedValue: 350,
+              followUp: "",
+              messages: []
+            };
+            accountData.conversations.unshift(created);
+            activeConversation = 0;
+            inboxQuery = "";
+            saveData();
+            renderInbox({ skipStatusRefresh: true });
+            await sendCustomerMessage(created, message);
+          });
+        }
         if (!conversations.length) {
-          dashboardContent.innerHTML = `<article class="data-card"><strong>No texts yet</strong><p>Choose “Fake incoming text” to add your first sample customer message.</p></article>`;
+          dashboardContent.innerHTML = `${newTextBar}<article class="data-card"><strong>No texts yet</strong><p>Click “+ New customer text” above to add a sample customer message.</p></article>`;
+          bindNewTextForm();
           return;
         }
         const visibleConversations = conversations
@@ -1062,7 +1125,8 @@
             return searchText.includes(inboxQuery.toLowerCase());
           });
         if (!visibleConversations.length) {
-          dashboardContent.innerHTML = `<div class="inbox-tools"><input id="conversation-search" type="search" aria-label="Search conversations" placeholder="Search…" value="${escapeHtml(inboxQuery)}"><span>0 found</span></div><article class="data-card"><strong>No conversations match</strong><p>Try a different search.</p></article>`;
+          dashboardContent.innerHTML = `${newTextBar}<div class="inbox-tools"><input id="conversation-search" type="search" aria-label="Search conversations" placeholder="Search…" value="${escapeHtml(inboxQuery)}"><span>0 found</span></div><article class="data-card"><strong>No conversations match</strong><p>Try a different search.</p></article>`;
+          bindNewTextForm();
           document.getElementById("conversation-search").addEventListener("input", updateInboxSearch);
           return;
         }
@@ -1070,7 +1134,10 @@
           activeConversation = visibleConversations[0].index;
         }
         const conversation = conversations[activeConversation];
+        const composerMode = options.composerMode || window.__hfComposerMode || "customer";
+        window.__hfComposerMode = composerMode;
         dashboardContent.innerHTML = `
+          ${newTextBar}
           <div class="inbox-layout">
             <div class="conversation-list">
               <div class="inbox-tools">
@@ -1083,6 +1150,8 @@
                   <span class="conversation-badges">
                     ${item.unread ? '<span class="unread-badge">Unread</span>' : ""}
                     ${item.priority ? '<span class="priority-badge">Priority</span>' : ""}
+                    ${item.needsOwner ? '<span class="owner-badge">Needs owner</span>' : ""}
+                    ${item.optedOut ? '<span class="optout-badge">Opted out</span>' : ""}
                     <span>${escapeHtml(item.stage)}</span>
                   </span>
                 </button>`).join("")}
@@ -1091,25 +1160,45 @@
               <div class="thread-header">
                 <div>
                   <h3>${escapeHtml(conversation.name)}</h3>
-                  <p>${escapeHtml(conversation.subject)} · Est. ${formatMoney(conversation.estimatedValue)}</p>
+                  <p>${escapeHtml(conversation.subject)} · Est. ${formatMoney(conversation.estimatedValue)}${conversation.followUp ? ` · Follow-up ${readableDate(conversation.followUp)}` : ""}</p>
                 </div>
                 <div class="thread-actions">
                   <select class="thread-stage" id="thread-stage" aria-label="Lead stage">${stageOptions(conversation.stage)}</select>
                   <button class="button button-outline" id="priority-toggle" type="button">${conversation.priority ? "★ Priority" : "☆ Mark priority"}</button>
                 </div>
               </div>
+              <div class="thread-subbar">
+                <button class="button button-outline" id="toggle-visit-form" type="button">Book sample visit</button>
+                <button class="button button-outline" id="toggle-followup-form" type="button">Schedule follow-up</button>
+                ${conversation.needsOwner ? '<button class="button button-outline" id="mark-owner-handled" type="button">✓ Mark handled</button>' : ""}
+                ${conversation.optedOut ? '<span class="billing-status-pill canceled" style="align-self:center">Opted out (reply START to resume)</span>' : ""}
+              </div>
+              <form class="inline-action-form" id="book-visit-form" hidden>
+                <label>Date<input id="visit-date" type="date" required value="${defaultFollowUpDate()}"></label>
+                <label>Time<input id="visit-time" type="text" required maxlength="30" placeholder="1:00 PM" value="10:00 AM"></label>
+                <button class="button button-primary" type="submit">Save visit</button>
+              </form>
+              <form class="inline-action-form" id="schedule-followup-form" style="grid-template-columns: minmax(0,1fr) auto" hidden>
+                <label>Follow-up date<input id="followup-date" type="date" required value="${escapeHtml(conversation.followUp || defaultFollowUpDate())}"></label>
+                <button class="button button-primary" type="submit">Save follow-up</button>
+              </form>
               <div class="conversation-messages" id="conversation-messages">
                 ${conversation.messages.map(([direction, text]) => `<p class="message message-${direction}">${escapeHtml(text)}</p>`).join("")}
               </div>
+              <div class="reply-mode-row" role="group" aria-label="Message sender mode">
+                <button type="button" class="${composerMode === "customer" ? "active" : ""}" data-composer-mode="customer">As customer (triggers AI)</button>
+                <button type="button" class="${composerMode === "owner" ? "active" : ""}" data-composer-mode="owner">As owner (manual reply)</button>
+              </div>
               <form class="reply-form" id="customer-message-form">
-                <input aria-label="Customer message" maxlength="500" required placeholder="Type as the customer…">
-                <button class="button button-primary" type="submit">Send as customer</button>
-                <button class="button button-sm button-outline" id="generate-customer-message" type="button">Generate customer message</button>
+                <input aria-label="${composerMode === "owner" ? "Owner reply" : "Customer message"}" maxlength="500" required placeholder="${composerMode === "owner" ? "Reply directly as the company…" : "Type as the customer…"}">
+                <button class="button button-primary" type="submit">${composerMode === "owner" ? "Send reply" : "Send as customer"}</button>
+                ${composerMode === "customer" ? '<button class="button button-sm button-outline" id="generate-customer-message" type="button">Generate customer message</button>' : ""}
               </form>
               <p class="ai-status" id="ai-status" aria-live="polite">Checking public AI…</p>
             </div>
           </div>`;
 
+        bindNewTextForm();
         document.querySelectorAll("[data-conversation]").forEach(button => {
           button.addEventListener("click", () => {
             activeConversation = Number(button.dataset.conversation);
@@ -1123,22 +1212,86 @@
         document.getElementById("thread-stage").addEventListener("change", event => {
           conversation.stage = event.currentTarget.value;
           saveData();
-          renderInbox();
+          renderInbox({ skipStatusRefresh: true });
         });
         document.getElementById("priority-toggle").addEventListener("click", () => {
           conversation.priority = !conversation.priority;
           saveData();
-          renderInbox();
+          renderInbox({ skipStatusRefresh: true });
+        });
+        document.getElementById("mark-owner-handled")?.addEventListener("click", () => {
+          conversation.needsOwner = false;
+          saveData();
+          renderInbox({ skipStatusRefresh: true });
+        });
+        const visitForm = document.getElementById("book-visit-form");
+        const followupForm = document.getElementById("schedule-followup-form");
+        document.getElementById("toggle-visit-form").addEventListener("click", () => {
+          followupForm.hidden = true;
+          visitForm.hidden = !visitForm.hidden;
+        });
+        document.getElementById("toggle-followup-form").addEventListener("click", () => {
+          visitForm.hidden = true;
+          followupForm.hidden = !followupForm.hidden;
+        });
+        visitForm.addEventListener("submit", event => {
+          event.preventDefault();
+          const date = document.getElementById("visit-date").value;
+          const time = document.getElementById("visit-time").value.trim();
+          if (!date || !time) return;
+          accountData.appointments.push({
+            id: createId(),
+            conversationId: conversation.id,
+            customer: conversation.name,
+            service: conversation.subject,
+            date,
+            time,
+            status: "Scheduled"
+          });
+          conversation.stage = "Booked";
+          conversation.needsOwner = false;
+          saveData();
+          renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status ready"; st.textContent = `Sample visit booked for ${readableDate(date)} at ${time} — see Appointments tab.`; }
+        });
+        followupForm.addEventListener("submit", event => {
+          event.preventDefault();
+          const date = document.getElementById("followup-date").value;
+          if (!date) return;
+          conversation.followUp = date;
+          if (!["Booked", "Closed"].includes(conversation.stage)) conversation.stage = "Follow-up";
+          saveData();
+          renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status ready"; st.textContent = `Follow-up scheduled for ${readableDate(date)} — see Follow-ups tab.`; }
+        });
+        document.querySelectorAll("[data-composer-mode]").forEach(button => {
+          button.addEventListener("click", () => {
+            window.__hfComposerMode = button.dataset.composerMode;
+            renderInbox({ skipStatusRefresh: true, composerMode: window.__hfComposerMode });
+          });
         });
         document.getElementById("customer-message-form").addEventListener("submit", async event => {
           event.preventDefault();
           const input = event.currentTarget.querySelector("input");
           const text = input.value.trim();
           if (!text) return;
+          if (window.__hfComposerMode === "owner") {
+            conversation.messages.push(["out", text]);
+            conversation.unread = false;
+            conversation.needsOwner = false;
+            if (conversation.stage === "New") conversation.stage = "Contacted";
+            saveData();
+            renderInbox({ skipStatusRefresh: true });
+            const st = document.getElementById("ai-status");
+            if (st) { st.className = "ai-status ready"; st.textContent = "Owner reply sent (simulated)."; }
+            return;
+          }
           await sendCustomerMessage(conversation, text);
         });
 
-        document.getElementById("generate-customer-message").addEventListener("click", async () => {
+        document.getElementById("generate-customer-message")?.addEventListener("click", async () => {
           await generateCustomerMessage(conversation);
         });
         if (!options.skipStatusRefresh) refreshAIStatus();
@@ -1177,7 +1330,8 @@
           reply: result.reply.trim(),
           urgent: Boolean(result.urgent),
           needsOwner: Boolean(result.needsOwner),
-          guardrailTriggered: Boolean(result.guardrailTriggered)
+          guardrailTriggered: Boolean(result.guardrailTriggered),
+          optedOut: Boolean(result.optedOut)
         };
       }
 
@@ -1213,12 +1367,34 @@
       async function sendCustomerMessage(conversation, text) {
         const status = document.getElementById("ai-status");
         const form = document.getElementById("customer-message-form");
+        const trimmed = text.trim();
+        // Handle START re-opt-in locally before calling AI.
+        if (conversation.optedOut && /^\s*start\s*[.!]*\s*$/i.test(trimmed)) {
+          conversation.messages.push(["in", trimmed]);
+          conversation.optedOut = false;
+          conversation.messages.push(["out", `Welcome back! Automated texts from ${profile?.company || "HollerFast"} are active again.`]);
+          saveData();
+          if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status ready"; st.textContent = "Customer opted back in — automated replies resumed."; }
+          return;
+        }
+        // Respect opt-out: save message silently without sending AI auto-replies.
+        if (conversation.optedOut) {
+          conversation.messages.push(["in", trimmed]);
+          conversation.unread = true;
+          saveData();
+          if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status urgent"; st.textContent = "Customer is opted out — auto-reply paused (reply START to resume)."; }
+          return;
+        }
         form?.querySelectorAll("input, button").forEach(control => control.disabled = true);
         if (status) {
           status.className = "ai-status";
           status.textContent = "Customer message added. HollerFast AI is responding…";
         }
-        conversation.messages.push(["in", text]);
+        conversation.messages.push(["in", trimmed]);
         conversation.unread = false;
         if (conversation.stage === "New") conversation.stage = "Contacted";
         saveData();
@@ -1226,11 +1402,16 @@
           const result = await requestBusinessReply(conversation);
           conversation.messages.push(["out", result.reply]);
           if (result.urgent) conversation.priority = true;
+          if (result.needsOwner) conversation.needsOwner = true;
+          if (result.optedOut) conversation.optedOut = true;
           saveData();
           if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
           if (updatedStatus) {
-            if (result.urgent) {
+            if (result.optedOut) {
+              updatedStatus.className = "ai-status urgent";
+              updatedStatus.textContent = "Customer opted out — automated replies paused.";
+            } else if (result.urgent) {
               updatedStatus.className = "ai-status urgent";
               updatedStatus.textContent = "Emergency safety reply sent — thread marked Priority.";
             } else if (result.guardrailTriggered) {
@@ -1324,10 +1505,12 @@
         const messages = conversations.flatMap(conversation => conversation.messages);
         const received = messages.filter(([direction]) => direction === "in").length;
         const sent = messages.filter(([direction]) => direction === "out").length;
-        const repliedThreads = conversations.filter(conversation => conversation.messages.some(([direction]) => direction === "out")).length;
-        const replyRate = received ? Math.round((repliedThreads / conversations.length) * 100) : 0;
+        const inboundThreads = conversations.filter(conversation => conversation.messages.some(([direction]) => direction === "in"));
+        const repliedThreads = inboundThreads.filter(conversation => conversation.messages.some(([direction]) => direction === "out")).length;
+        const replyRate = inboundThreads.length ? Math.round((repliedThreads / inboundThreads.length) * 100) : 0;
         const scheduled = accountData.appointments.filter(appointment => appointment.status === "Scheduled").length;
         const priority = conversations.filter(conversation => conversation.priority).length;
+        const needsOwnerCount = conversations.filter(conversation => conversation.needsOwner).length;
         const pipelineValue = conversations
           .filter(conversation => !["Booked", "Closed"].includes(conversation.stage))
           .reduce((total, conversation) => total + conversation.estimatedValue, 0);
@@ -1343,11 +1526,12 @@
             <article class="stats-card"><strong>${replyRate}%</strong><span>Threads with a reply</span></article>
             <article class="stats-card"><strong>${scheduled}</strong><span>Upcoming sample visits</span></article>
             <article class="stats-card"><strong>${priority}</strong><span>Priority leads</span></article>
+            <article class="stats-card"><strong>${needsOwnerCount}</strong><span>Needs owner follow-up</span></article>
             <article class="stats-card"><strong>${formatMoney(pipelineValue)}</strong><span>Open estimated pipeline</span></article>
           </div>
           <h3 class="stats-section-title">Recent customer activity</h3>
-          <div class="stats-activity">${recent || "<p>No activity yet. Send yourself a fake incoming text to get started.</p>"}</div>
-          <p class="local-note">Sample amounts and activity are for demonstration only. Stats include sample and fake messages saved to your Supabase account.</p>`;
+          <div class="stats-activity">${recent || "<p>No activity yet. Click “+ New customer text” in Inbox to get started.</p>"}</div>
+          <p class="local-note">Sample amounts and activity are for demonstration only. Stats include sample and test messages saved ${isGuestDemo ? "in this browser" : "to your Supabase account"}.</p>`;
       }
 
       function renderLeads() {
