@@ -214,10 +214,39 @@
       .conversation-badges .priority-badge { background: #fff1d9; color: #885400; }
       .conversation-badges .owner-badge { background: #ffe8d6; color: #9a3412; }
       .conversation-badges .optout-badge { background: #fff0ef; color: #9c2c22; }
+      .conversation-badges .tech-badge { background: #e8eefc; color: #24478f; }
+      .nav-lock { margin-left: auto; font-size: .72rem; opacity: .75; }
+      .perk-lock-card { border: 1px dashed var(--primary); border-radius: .85rem; background: var(--surface); padding: 1.5rem; display: grid; gap: .65rem; max-width: 560px; }
+      .perk-lock-card .billing-status-pill { justify-self: start; }
+      .perk-lock-card h3 { font-size: 1.1rem; }
+      .perk-lock-card p { color: var(--muted-foreground); font-size: .88rem; line-height: 1.55; }
+      .perk-lock-card .button { justify-self: start; cursor: pointer; }
+      .perk-meter { display: inline-flex; align-items: center; gap: .35rem; border-radius: 999px; background: var(--muted); padding: .15rem .55rem; color: var(--foreground); font-size: .72rem; font-weight: 700; white-space: nowrap; }
+      .perk-meter.warn { background: #fff0ef; color: #9c2c22; }
+      .settings-locked-box { display: grid; gap: .7rem; border: 1px dashed var(--border); border-radius: .65rem; background: var(--surface); padding: .85rem; }
+      .settings-locked-box fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: .75rem; opacity: .6; }
+      .perk-panel { margin-top: 1rem; max-width: 620px; border: 1px solid var(--border); border-radius: .75rem; background: white; padding: 1rem; display: grid; gap: .65rem; }
+      .perk-panel-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+      .perk-panel h3 { font-size: 1rem; }
+      .team-list { display: grid; gap: .4rem; }
+      .team-row { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border: 1px solid var(--border); border-radius: .5rem; background: var(--surface); padding: .5rem .7rem; font-size: .82rem; }
+      .team-row strong { display: block; }
+      .team-row span { color: var(--muted-foreground); font-size: .74rem; }
+      .team-add-form { display: grid; grid-template-columns: minmax(0, 1fr) minmax(120px, .7fr) auto; gap: .45rem; align-items: center; }
+      .team-add-form .button { white-space: nowrap; }
+      .crm-row { grid-template-columns: minmax(0, 1fr) auto auto; }
+      .stats-grid .stats-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+      #paylink-form, #book-visit-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #paylink-form .button, #book-visit-form .button { grid-column: 1 / -1; justify-self: start; height: 2.3rem; }
+      #paylink-form label, #book-visit-form label { white-space: nowrap; }
+      .team-add-form input, .team-add-form select { min-width: 0; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .5rem .6rem; font: inherit; font-size: .82rem; }
+      .payment-link-card { max-width: 85%; margin-left: auto; border: 1px solid var(--primary); border-radius: .85rem; background: #eef7f2; padding: .7rem .9rem; display: grid; gap: .35rem; font-size: .84rem; }
+      .payment-link-card.paid { border-color: var(--success); background: #e4f2e9; }
+      .payment-link-card .button { justify-self: start; height: 2rem; padding-inline: .65rem; font-size: .75rem; }
       .inbox-top-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; flex-wrap: wrap; }
       .inbox-top-bar span { color: var(--muted-foreground); font-size: .8rem; }
       .thread-subbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; border-bottom: 1px solid var(--border); background: var(--surface); padding: .5rem .85rem; }
-      .thread-subbar .button { height: 2rem; padding-inline: .65rem; font-size: .74rem; white-space: nowrap; }
+      .thread-subbar .button { height: 2rem; padding-inline: .55rem; font-size: .72rem; white-space: nowrap; }
       .reply-mode-row { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .55rem .75rem 0; border-top: 1px solid var(--border); }
       .reply-mode-row button { border: 1px solid var(--border); border-radius: 999px; background: white; padding: .25rem .65rem; color: var(--muted-foreground); font: inherit; font-size: .72rem; font-weight: 700; cursor: pointer; white-space: nowrap; }
       .reply-mode-row button.active { border-color: var(--primary); background: var(--accent); color: var(--forest); }
@@ -665,6 +694,12 @@
         faqs: ""
       };
       const leadStages = ["New", "Contacted", "Qualified", "Quoted", "Booked", "Follow-up", "Closed"];
+      const PLAN_PERKS = {
+        trial:   { id: "trial",   name: "Free demo trial", rank: 0, aiLimit: 25,       maxSeats: 1,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
+        starter: { id: "starter", name: "Starter",         rank: 1, aiLimit: 250,      maxSeats: 1,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
+        growth:  { id: "growth",  name: "Growth",          rank: 2, aiLimit: 1000,     maxSeats: 3,        customAI: true,  pipeline: true,  techRouting: false, paymentLinks: false, crmSync: false },
+        pro:     { id: "pro",     name: "Pro",             rank: 3, aiLimit: Infinity, maxSeats: Infinity, customAI: true,  pipeline: true,  techRouting: true,  paymentLinks: true,  crmSync: true  }
+      };
       const pricingPlans = [
         {
           id: "starter",
@@ -802,6 +837,10 @@
           status: "demo_trial",
           paymentMethod: null,
           invoices: [],
+          aiRepliesUsed: 0,
+          teamMembers: [{ id: "owner", name: "Owner", role: "Owner" }],
+          crmProvider: "",
+          crmConnected: false,
           nextBillingDate: "",
           updatedAt: ""
         };
@@ -832,15 +871,88 @@
               status: String(invoice?.status || "Demo paid")
             }))
           : [];
+        const teamMembers = Array.isArray(raw.teamMembers) && raw.teamMembers.length
+          ? raw.teamMembers.slice(0, 50).map(member => ({
+              id: String(member?.id || createId()),
+              name: String(member?.name || "Team member").slice(0, 40),
+              role: String(member?.role || "Tech").slice(0, 30)
+            }))
+          : [{ id: "owner", name: "Owner", role: "Owner" }];
+        const crmProvider = ["ServiceTitan", "Jobber", "Housecall Pro"].includes(raw.crmProvider) ? raw.crmProvider : "";
         return {
           planId: validPlan,
           interval: validInterval,
           status: validPlan ? validStatus : "demo_trial",
           paymentMethod,
           invoices,
+          aiRepliesUsed: Number.isFinite(Number(raw.aiRepliesUsed)) && Number(raw.aiRepliesUsed) >= 0 ? Math.floor(Number(raw.aiRepliesUsed)) : 0,
+          teamMembers,
+          crmProvider,
+          crmConnected: Boolean(raw.crmConnected && crmProvider),
           nextBillingDate: typeof raw.nextBillingDate === "string" ? raw.nextBillingDate : "",
           updatedAt: typeof raw.updatedAt === "string" ? raw.updatedAt : ""
         };
+      }
+
+      function activePerks() {
+        const billing = accountData?.billing;
+        if (billing && billing.status === "active" && PLAN_PERKS[billing.planId]) {
+          return PLAN_PERKS[billing.planId];
+        }
+        return PLAN_PERKS.trial;
+      }
+
+      function suggestTechByTrade(text) {
+        if (/\b(ac|air\s*cond|cool(?:ing)?|furnace|heat(?:er|ing)?|hvac|thermostat|defrost|coil|condenser)\b/i.test(text || "")) {
+          return "HVAC Crew";
+        }
+        if (/\b(leak|sink|drain|toilet|pipe|water\s*heater|sewage|faucet|valve|sump|shower|plumb)/i.test(text || "")) {
+          return "Plumbing Crew";
+        }
+        return "Unassigned";
+      }
+
+      function renderLockCard(featureTitle, requiredPlanId, description) {
+        const plan = planById(requiredPlanId);
+        const priceLabel = plan ? `${plan.name} ($${plan.monthly}/mo)` : requiredPlanId;
+        dashboardContent.innerHTML = `
+          <article class="perk-lock-card">
+            <span class="billing-status-pill">${escapeHtml(requiredPlanId.toUpperCase())} perk</span>
+            <h3>${escapeHtml(featureTitle)} requires ${escapeHtml(priceLabel)}</h3>
+            <p>${escapeHtml(description)}</p>
+            <p class="demo-tools-description">Switch plans anytime in Billing &amp; plans using the free test card (4242) — no real charge.</p>
+            <div class="billing-actions-row" style="margin-top:.25rem">
+              <button class="button button-sm button-primary" type="button" id="unlock-plan-btn">Activate ${escapeHtml(plan?.name || requiredPlanId)}</button>
+              <button class="button button-sm button-outline" type="button" id="view-all-plans-btn">Compare plans</button>
+            </div>
+          </article>`;
+        document.getElementById("unlock-plan-btn")?.addEventListener("click", () => {
+          renderView("billing");
+          openCheckoutModal({ mode: "plan", planId: requiredPlanId, interval: billingInterval });
+        });
+        document.getElementById("view-all-plans-btn")?.addEventListener("click", () => {
+          renderView("billing");
+        });
+      }
+
+      function updateNavLocks() {
+        const perks = activePerks();
+        ["leads", "appointments", "followups"].forEach(view => {
+          const btn = document.querySelector(`[data-view="${view}"]`);
+          if (!btn) return;
+          let lock = btn.querySelector(".nav-lock");
+          if (!perks.pipeline) {
+            if (!lock) {
+              lock = document.createElement("span");
+              lock.className = "nav-lock";
+              lock.textContent = "🔒";
+              lock.title = "Requires Growth plan";
+              btn.appendChild(lock);
+            }
+          } else if (lock) {
+            lock.remove();
+          }
+        });
       }
 
       function planById(planId) {
@@ -967,6 +1079,8 @@
           conversation.priority = Boolean(conversation.priority);
           conversation.needsOwner = Boolean(conversation.needsOwner);
           conversation.optedOut = Boolean(conversation.optedOut);
+          if (typeof conversation.assignedTech !== "string") conversation.assignedTech = "";
+          if (!Array.isArray(conversation.paymentRequests)) conversation.paymentRequests = [];
           conversation.estimatedValue = Number.isFinite(Number(conversation.estimatedValue)) ? Number(conversation.estimatedValue) : 0;
           if (typeof conversation.followUp !== "string") conversation.followUp = "";
         });
@@ -1063,6 +1177,7 @@
             badge.className = "plan-pill";
           }
         }
+        updateNavLocks();
       }
 
       function renderInbox(options = {}) {
@@ -1101,6 +1216,8 @@
               priority: false,
               needsOwner: false,
               optedOut: false,
+              assignedTech: activePerks().techRouting ? suggestTechByTrade(`${subject} ${message}`) : "",
+              paymentRequests: [],
               estimatedValue: 350,
               followUp: "",
               messages: []
@@ -1134,6 +1251,20 @@
           activeConversation = visibleConversations[0].index;
         }
         const conversation = conversations[activeConversation];
+        const perks = activePerks();
+        const billing = normalizeBilling(accountData?.billing);
+        accountData.billing = billing;
+        const aiLimitLabel = Number.isFinite(perks.aiLimit) ? `${billing.aiRepliesUsed} / ${perks.aiLimit}` : `${billing.aiRepliesUsed} / ∞`;
+        const aiAtLimit = billing.aiRepliesUsed >= perks.aiLimit;
+        const techOptions = ["Unassigned", "Plumbing Crew", "HVAC Crew", ...billing.teamMembers.map(m => m.name)];
+        const uniqueTechs = [...new Set(techOptions)];
+        const assignedTech = conversation.assignedTech || (perks.techRouting ? suggestTechByTrade(`${conversation.subject} ${conversation.messages.map(([,t])=>t).join(" ")}`) : "");
+        const paymentRequestsHtml = (conversation.paymentRequests || []).map(req => `
+          <div class="payment-link-card ${req.status === "Paid" ? "paid" : ""}">
+            <strong>${req.status === "Paid" ? "✓ Paid (demo)" : "Demo payment link sent"} · ${formatMoney(req.amount)}</strong>
+            <span>${escapeHtml(req.description)} · hollerfast.demo/pay/${escapeHtml(req.id.slice(-6))}</span>
+            ${req.status !== "Paid" ? `<button class="button button-outline" type="button" data-mark-paid="${escapeHtml(req.id)}">Mark paid (demo)</button>` : ""}
+          </div>`).join("");
         const composerMode = options.composerMode || window.__hfComposerMode || "customer";
         window.__hfComposerMode = composerMode;
         dashboardContent.innerHTML = `
@@ -1152,6 +1283,7 @@
                     ${item.priority ? '<span class="priority-badge">Priority</span>' : ""}
                     ${item.needsOwner ? '<span class="owner-badge">Needs owner</span>' : ""}
                     ${item.optedOut ? '<span class="optout-badge">Opted out</span>' : ""}
+                    ${perks.techRouting && item.assignedTech && item.assignedTech !== "Unassigned" ? `<span class="tech-badge">${escapeHtml(item.assignedTech)}</span>` : ""}
                     <span>${escapeHtml(item.stage)}</span>
                   </span>
                 </button>`).join("")}
@@ -1164,13 +1296,16 @@
                 </div>
                 <div class="thread-actions">
                   <select class="thread-stage" id="thread-stage" aria-label="Lead stage">${stageOptions(conversation.stage)}</select>
+                  ${perks.techRouting ? `<select class="thread-stage" id="thread-tech" aria-label="Assign tech">${uniqueTechs.map(t => `<option value="${escapeHtml(t)}" ${assignedTech === t ? "selected" : ""}>${escapeHtml(t)}</option>`).join("")}</select>` : ""}
                   <button class="button button-outline" id="priority-toggle" type="button">${conversation.priority ? "★ Priority" : "☆ Mark priority"}</button>
                 </div>
               </div>
               <div class="thread-subbar">
-                <button class="button button-outline" id="toggle-visit-form" type="button">Book sample visit</button>
-                <button class="button button-outline" id="toggle-followup-form" type="button">Schedule follow-up</button>
+                <button class="button button-outline" id="toggle-visit-form" type="button">${perks.pipeline ? "Book sample visit" : "🔒 Book visit (Growth)"}</button>
+                <button class="button button-outline" id="toggle-followup-form" type="button">${perks.pipeline ? "Schedule follow-up" : "🔒 Follow-up (Growth)"}</button>
+                <button class="button button-outline" id="toggle-paylink-form" type="button">${perks.paymentLinks ? "Send payment link" : "🔒 Payment link (Pro)"}</button>
                 ${conversation.needsOwner ? '<button class="button button-outline" id="mark-owner-handled" type="button">✓ Mark handled</button>' : ""}
+                <span class="perk-meter ${aiAtLimit ? "warn" : ""}" title="AI auto-replies used on ${escapeHtml(perks.name)}">AI: ${escapeHtml(aiLimitLabel)}</span>
                 ${conversation.optedOut ? '<span class="billing-status-pill canceled" style="align-self:center">Opted out (reply START to resume)</span>' : ""}
               </div>
               <form class="inline-action-form" id="book-visit-form" hidden>
@@ -1182,8 +1317,14 @@
                 <label>Follow-up date<input id="followup-date" type="date" required value="${escapeHtml(conversation.followUp || defaultFollowUpDate())}"></label>
                 <button class="button button-primary" type="submit">Save follow-up</button>
               </form>
+              <form class="inline-action-form" id="paylink-form" hidden>
+                <label>Amount ($)<input id="paylink-amount" type="number" min="1" max="50000" step="1" required value="89"></label>
+                <label>Description<input id="paylink-desc" type="text" required maxlength="80" value="Diagnostic deposit"></label>
+                <button class="button button-primary" type="submit">Send link</button>
+              </form>
               <div class="conversation-messages" id="conversation-messages">
                 ${conversation.messages.map(([direction, text]) => `<p class="message message-${direction}">${escapeHtml(text)}</p>`).join("")}
+                ${paymentRequestsHtml}
               </div>
               <div class="reply-mode-row" role="group" aria-label="Message sender mode">
                 <button type="button" class="${composerMode === "customer" ? "active" : ""}" data-composer-mode="customer">As customer (triggers AI)</button>
@@ -1226,13 +1367,70 @@
         });
         const visitForm = document.getElementById("book-visit-form");
         const followupForm = document.getElementById("schedule-followup-form");
+        const paylinkForm = document.getElementById("paylink-form");
+        document.getElementById("thread-tech")?.addEventListener("change", event => {
+          conversation.assignedTech = event.currentTarget.value;
+          saveData();
+          renderInbox({ skipStatusRefresh: true });
+        });
         document.getElementById("toggle-visit-form").addEventListener("click", () => {
+          if (!perks.pipeline) {
+            renderView("billing");
+            openCheckoutModal({ mode: "plan", planId: "growth", interval: billingInterval });
+            return;
+          }
           followupForm.hidden = true;
+          paylinkForm.hidden = true;
           visitForm.hidden = !visitForm.hidden;
         });
         document.getElementById("toggle-followup-form").addEventListener("click", () => {
+          if (!perks.pipeline) {
+            renderView("billing");
+            openCheckoutModal({ mode: "plan", planId: "growth", interval: billingInterval });
+            return;
+          }
           visitForm.hidden = true;
+          paylinkForm.hidden = true;
           followupForm.hidden = !followupForm.hidden;
+        });
+        document.getElementById("toggle-paylink-form").addEventListener("click", () => {
+          if (!perks.paymentLinks) {
+            renderView("billing");
+            openCheckoutModal({ mode: "plan", planId: "pro", interval: billingInterval });
+            return;
+          }
+          visitForm.hidden = true;
+          followupForm.hidden = true;
+          paylinkForm.hidden = !paylinkForm.hidden;
+        });
+        paylinkForm.addEventListener("submit", event => {
+          event.preventDefault();
+          const amount = Number(document.getElementById("paylink-amount").value);
+          const description = document.getElementById("paylink-desc").value.trim() || "Service payment";
+          if (!Number.isFinite(amount) || amount <= 0) return;
+          if (!Array.isArray(conversation.paymentRequests)) conversation.paymentRequests = [];
+          conversation.paymentRequests.push({
+            id: createId(),
+            amount,
+            description,
+            status: "Pending",
+            createdAt: new Date().toISOString()
+          });
+          saveData();
+          renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status ready"; st.textContent = `Demo payment link for ${formatMoney(amount)} sent (simulated).`; }
+        });
+        dashboardContent.querySelectorAll("[data-mark-paid]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const req = (conversation.paymentRequests || []).find(item => item.id === btn.dataset.markPaid);
+            if (!req) return;
+            req.status = "Paid";
+            saveData();
+            renderInbox({ skipStatusRefresh: true });
+            const st = document.getElementById("ai-status");
+            if (st) { st.className = "ai-status ready"; st.textContent = `Marked ${formatMoney(req.amount)} paid (demo) — counted in My stats.`; }
+          });
         });
         visitForm.addEventListener("submit", event => {
           event.preventDefault();
@@ -1299,17 +1497,21 @@
 
       function businessPayload() {
         const s = profile?.settings || defaultSettings;
-        return {
+        const perks = activePerks();
+        const base = {
           company: profile.company,
           services: s.services || "",
           serviceArea: s.serviceArea || "",
-          businessHours: s.businessHours || "",
-          aiTone: s.aiTone || "",
-          dispatchFee: s.dispatchFee || "",
-          afterHoursPolicy: s.afterHoursPolicy || "",
-          paymentOptions: s.paymentOptions || "",
-          faqs: s.faqs || ""
+          businessHours: s.businessHours || ""
         };
+        if (perks.customAI) {
+          base.aiTone = s.aiTone || "";
+          base.dispatchFee = s.dispatchFee || "";
+          base.afterHoursPolicy = s.afterHoursPolicy || "";
+          base.paymentOptions = s.paymentOptions || "";
+          base.faqs = s.faqs || "";
+        }
+        return base;
       }
 
       async function requestPublicAI(payload) {
@@ -1389,6 +1591,19 @@
           if (st) { st.className = "ai-status urgent"; st.textContent = "Customer is opted out — auto-reply paused (reply START to resume)."; }
           return;
         }
+        // Enforce active plan's AI auto-reply limit before calling Worker.
+        const perks = activePerks();
+        accountData.billing = normalizeBilling(accountData.billing);
+        if (accountData.billing.aiRepliesUsed >= perks.aiLimit) {
+          conversation.messages.push(["in", trimmed]);
+          conversation.unread = true;
+          conversation.needsOwner = true;
+          saveData();
+          if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
+          const st = document.getElementById("ai-status");
+          if (st) { st.className = "ai-status error"; st.textContent = `${perks.name} limit reached (${perks.aiLimit} AI replies). Upgrade in Billing & plans to resume auto-replies.`; }
+          return;
+        }
         form?.querySelectorAll("input, button").forEach(control => control.disabled = true);
         if (status) {
           status.className = "ai-status";
@@ -1397,6 +1612,9 @@
         conversation.messages.push(["in", trimmed]);
         conversation.unread = false;
         if (conversation.stage === "New") conversation.stage = "Contacted";
+        if (perks.techRouting && !conversation.assignedTech) {
+          conversation.assignedTech = suggestTechByTrade(`${conversation.subject} ${trimmed}`);
+        }
         saveData();
         try {
           const result = await requestBusinessReply(conversation);
@@ -1404,6 +1622,7 @@
           if (result.urgent) conversation.priority = true;
           if (result.needsOwner) conversation.needsOwner = true;
           if (result.optedOut) conversation.optedOut = true;
+          else accountData.billing.aiRepliesUsed += 1;
           saveData();
           if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
@@ -1511,6 +1730,10 @@
         const scheduled = accountData.appointments.filter(appointment => appointment.status === "Scheduled").length;
         const priority = conversations.filter(conversation => conversation.priority).length;
         const needsOwnerCount = conversations.filter(conversation => conversation.needsOwner).length;
+        const perks = activePerks();
+        const billing = normalizeBilling(accountData?.billing);
+        const aiMeterLabel = Number.isFinite(perks.aiLimit) ? `${billing.aiRepliesUsed} / ${perks.aiLimit}` : `${billing.aiRepliesUsed} / ∞`;
+        const demoCollected = conversations.flatMap(c => c.paymentRequests || []).filter(r => r.status === "Paid").reduce((sum, r) => sum + (Number(r.amount) || 0), 0);
         const pipelineValue = conversations
           .filter(conversation => !["Booked", "Closed"].includes(conversation.stage))
           .reduce((total, conversation) => total + conversation.estimatedValue, 0);
@@ -1522,12 +1745,13 @@
           <div class="stats-grid">
             <article class="stats-card"><strong>${received}</strong><span>Incoming texts</span></article>
             <article class="stats-card"><strong>${sent}</strong><span>Replies sent</span></article>
-            <article class="stats-card"><strong>${conversations.length}</strong><span>Customer threads</span></article>
+            <article class="stats-card"><strong>${aiMeterLabel}</strong><span>AI replies (${escapeHtml(perks.name)})</span></article>
             <article class="stats-card"><strong>${replyRate}%</strong><span>Threads with a reply</span></article>
             <article class="stats-card"><strong>${scheduled}</strong><span>Upcoming sample visits</span></article>
             <article class="stats-card"><strong>${priority}</strong><span>Priority leads</span></article>
             <article class="stats-card"><strong>${needsOwnerCount}</strong><span>Needs owner follow-up</span></article>
-            <article class="stats-card"><strong>${formatMoney(pipelineValue)}</strong><span>Open estimated pipeline</span></article>
+            <article class="stats-card"><strong>${formatMoney(perks.pipeline ? pipelineValue : demoCollected)}</strong><span>${perks.pipeline ? "Open estimated pipeline" : "Demo payments collected"}</span></article>
+            ${perks.paymentLinks ? `<article class="stats-card"><strong>${formatMoney(demoCollected)}</strong><span>Demo payments collected</span></article>` : ""}
           </div>
           <h3 class="stats-section-title">Recent customer activity</h3>
           <div class="stats-activity">${recent || "<p>No activity yet. Click “+ New customer text” in Inbox to get started.</p>"}</div>
@@ -1535,6 +1759,10 @@
       }
 
       function renderLeads() {
+        if (!activePerks().pipeline) {
+          renderLockCard("Lead pipeline", "growth", "Track open quotes, booked jobs, and total estimated pipeline value across all customer threads. Basic lead stages stay available inside Inbox on Starter.");
+          return;
+        }
         const conversations = accountData.conversations;
         const openLeads = conversations.filter(conversation => !["Booked", "Closed"].includes(conversation.stage));
         const quoted = conversations.filter(conversation => conversation.stage === "Quoted").length;
@@ -1580,6 +1808,10 @@
       }
 
       function renderAppointments() {
+        if (!activePerks().pipeline) {
+          renderLockCard("Appointments & sample visits", "growth", "Book visits directly from any Inbox conversation, manage upcoming jobs, and mark visits complete or canceled.");
+          return;
+        }
         const appointments = accountData.appointments;
         const cards = appointments.length
           ? appointments.slice().sort((left, right) => `${left.date} ${left.time}`.localeCompare(`${right.date} ${right.time}`)).map(appointment => `
@@ -1620,6 +1852,10 @@
       }
 
       function renderFollowups() {
+        if (!activePerks().pipeline) {
+          renderLockCard("Follow-up queue", "growth", "Schedule quote check-ins and customer reminders directly from any thread so no lead falls through the cracks.");
+          return;
+        }
         const due = accountData.conversations.filter(conversation => conversation.followUp);
         const cards = due.length
           ? due.slice().sort((left, right) => left.followUp.localeCompare(right.followUp)).map(conversation => `
@@ -1653,38 +1889,122 @@
         });
       }
 
+      function exportLeadsCsv() {
+        const rows = [["Name", "Subject", "Stage", "Priority", "Needs Owner", "Opted Out", "Assigned Tech", "Estimated Value", "Follow-up"]];
+        (accountData?.conversations || []).forEach(c => {
+          rows.push([c.name, c.subject, c.stage, c.priority ? "Yes" : "No", c.needsOwner ? "Yes" : "No", c.optedOut ? "Yes" : "No", c.assignedTech || "", c.estimatedValue || 0, c.followUp || ""]);
+        });
+        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "hollerfast-leads.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
       function renderSettings() {
         const settings = { ...defaultSettings, ...(profile.settings || {}) };
         const tones = ["Friendly and professional", "Warm and reassuring", "Short and direct"];
+        const perks = activePerks();
+        const billing = normalizeBilling(accountData?.billing);
+        accountData.billing = billing;
+        const maxSeats = perks.maxSeats;
+        const seatsLabel = Number.isFinite(maxSeats) ? `${billing.teamMembers.length} / ${maxSeats} seats` : `${billing.teamMembers.length} / ∞ seats`;
+        const canAddSeat = billing.teamMembers.length < maxSeats;
+        const teamHtml = billing.teamMembers.map(member => `
+          <div class="team-row">
+            <div><strong>${escapeHtml(member.name)}</strong><span>${escapeHtml(member.role)}</span></div>
+            ${member.id !== "owner" ? `<button class="button button-sm button-outline" type="button" data-remove-member="${escapeHtml(member.id)}">Remove</button>` : '<span class="billing-status-pill active">Primary</span>'}
+          </div>`).join("");
         dashboardContent.innerHTML = `
           <form class="settings-form" id="company-settings-form">
             <label for="settings-company">Company name<input id="settings-company" required maxlength="80" value="${escapeHtml(profile.company || "")}"></label>
             <label for="settings-services">Services offered<textarea id="settings-services" maxlength="300" placeholder="Repairs, maintenance, installation…">${escapeHtml(settings.services)}</textarea></label>
             <label for="settings-area">Service area<input id="settings-area" maxlength="120" value="${escapeHtml(settings.serviceArea)}" placeholder="Cities or ZIP codes"></label>
             <label for="settings-hours">Business hours<input id="settings-hours" maxlength="120" value="${escapeHtml(settings.businessHours)}"></label>
-            <label for="settings-tone">AI reply style<select id="settings-tone">${tones.map(tone => `<option ${settings.aiTone === tone ? "selected" : ""}>${tone}</option>`).join("")}</select></label>
-            <label for="settings-dispatch-fee">Dispatch / diagnostic fee (optional)<input id="settings-dispatch-fee" maxlength="120" value="${escapeHtml(settings.dispatchFee)}" placeholder="e.g. $89 diagnostic fee, waived with repair"></label>
-            <label for="settings-after-hours">After-hours &amp; emergency policy (optional)<textarea id="settings-after-hours" maxlength="240" placeholder="e.g. 24/7 emergency service for no-heat and active leaks; calls after 6 PM return next morning.">${escapeHtml(settings.afterHoursPolicy)}</textarea></label>
-            <label for="settings-payments">Payment &amp; financing options (optional)<input id="settings-payments" maxlength="240" value="${escapeHtml(settings.paymentOptions)}" placeholder="e.g. Cards, checks, and monthly financing available"></label>
-            <label for="settings-faqs">FAQs &amp; extra facts (optional)<textarea id="settings-faqs" maxlength="1000" placeholder="e.g. Licensed &amp; insured. We service Carrier, Trane, Rheem, and Rinnai. 1-year workmanship warranty.">${escapeHtml(settings.faqs)}</textarea></label>
-            <p class="demo-tools-description">These account settings guide how HollerFast AI automatically replies to your customers. Only exact dollar amounts entered here (like a dispatch fee) are allowed in AI replies.</p>
+            ${perks.customAI ? `
+              <label for="settings-tone">AI reply style<select id="settings-tone">${tones.map(tone => `<option ${settings.aiTone === tone ? "selected" : ""}>${tone}</option>`).join("")}</select></label>
+              <label for="settings-dispatch-fee">Dispatch / diagnostic fee (optional)<input id="settings-dispatch-fee" maxlength="120" value="${escapeHtml(settings.dispatchFee)}" placeholder="e.g. $89 diagnostic fee, waived with repair"></label>
+              <label for="settings-after-hours">After-hours &amp; emergency policy (optional)<textarea id="settings-after-hours" maxlength="240" placeholder="e.g. 24/7 emergency service for no-heat and active leaks; calls after 6 PM return next morning.">${escapeHtml(settings.afterHoursPolicy)}</textarea></label>
+              <label for="settings-payments">Payment &amp; financing options (optional)<input id="settings-payments" maxlength="240" value="${escapeHtml(settings.paymentOptions)}" placeholder="e.g. Cards, checks, and monthly financing available"></label>
+              <label for="settings-faqs">FAQs &amp; extra facts (optional)<textarea id="settings-faqs" maxlength="1000" placeholder="e.g. Licensed &amp; insured. We service Carrier, Trane, Rheem, and Rinnai. 1-year workmanship warranty.">${escapeHtml(settings.faqs)}</textarea></label>
+            ` : `
+              <div class="settings-locked-box">
+                <div class="perk-panel-head">
+                  <strong>Custom AI tone, fees &amp; FAQs</strong>
+                  <span class="billing-status-pill">Growth perk</span>
+                </div>
+                <p class="demo-tools-description">Upgrade to Growth ($249/mo) to unlock custom AI tone, dispatch fee, after-hours rules, payment options, and FAQs sent to the AI.</p>
+                <button class="button button-sm button-primary" type="button" id="unlock-custom-ai" style="justify-self:start">Activate Growth</button>
+              </div>
+            `}
+            <p class="demo-tools-description">${perks.customAI ? "All fields above guide how HollerFast AI automatically replies. Only exact dollar amounts entered here are allowed in AI replies." : "Basic company info guides HollerFast AI. Activate Growth for custom tone, fees, policies, and FAQs."}</p>
             <button class="button button-primary" type="submit">Save company setup</button>
             <p id="settings-save-status" class="settings-save-status" role="status"></p>
-          </form>`;
+          </form>
+
+          <section class="perk-panel">
+            <div class="perk-panel-head">
+              <h3>Team logins</h3>
+              <span class="perk-meter ${!canAddSeat ? "warn" : ""}">${escapeHtml(seatsLabel)} · ${escapeHtml(perks.name)}</span>
+            </div>
+            <div class="team-list">${teamHtml}</div>
+            ${canAddSeat ? `
+              <form class="team-add-form" id="team-add-form">
+                <input id="team-member-name" type="text" required maxlength="40" placeholder="Name (e.g. Mike)">
+                <select id="team-member-role">
+                  <option>Plumbing Tech</option>
+                  <option>HVAC Tech</option>
+                  <option>Dispatcher</option>
+                  <option>Office Manager</option>
+                </select>
+                <button class="button button-sm button-outline" type="submit">Add seat</button>
+              </form>
+            ` : `
+              <p class="demo-tools-description">${perks.id === "growth" ? "Growth includes up to 3 team logins. Upgrade to Pro for unlimited team logins." : "Your current plan includes 1 user seat. Upgrade to Growth for 3 seats or Pro for unlimited."}</p>
+              <button class="button button-sm button-outline" type="button" id="upgrade-seats-btn" style="justify-self:start">Upgrade for more seats</button>
+            `}
+          </section>
+
+          <section class="perk-panel">
+            <div class="perk-panel-head">
+              <h3>CRM sync &amp; export</h3>
+              <span class="billing-status-pill ${perks.crmSync && billing.crmConnected ? "active" : ""}">${perks.crmSync ? (billing.crmConnected ? `Connected · ${escapeHtml(billing.crmProvider)}` : "Pro unlocked") : "Pro perk"}</span>
+            </div>
+            ${perks.crmSync ? `
+              <div class="team-add-form crm-row">
+                <select id="crm-provider-select" aria-label="CRM provider">
+                  <option value="">Choose CRM…</option>
+                  ${["ServiceTitan", "Jobber", "Housecall Pro"].map(p => `<option value="${p}" ${billing.crmProvider === p ? "selected" : ""}>${p}</option>`).join("")}
+                </select>
+                <button class="button button-sm button-outline" type="button" id="crm-connect-btn">${billing.crmConnected ? "Disconnect" : "Connect (demo)"}</button>
+                <button class="button button-sm button-primary" type="button" id="export-leads-csv">Export CSV</button>
+              </div>
+              <p class="demo-tools-description">Simulated CRM connection + real CSV download of your current leads, assigned techs, and stages.</p>
+            ` : `
+              <p class="demo-tools-description">Connect ServiceTitan, Jobber, or Housecall Pro (demo) and export leads as CSV on Pro ($399/mo).</p>
+              <button class="button button-sm button-primary" type="button" id="unlock-crm-btn" style="justify-self:start">Activate Pro</button>
+            `}
+          </section>`;
         document.getElementById("company-settings-form").addEventListener("submit", async event => {
           event.preventDefault();
           const saveStatus = document.getElementById("settings-save-status");
           try {
             profile.company = document.getElementById("settings-company").value.trim();
             profile.settings = {
+              ...settings,
               services: document.getElementById("settings-services").value.trim(),
               serviceArea: document.getElementById("settings-area").value.trim(),
               businessHours: document.getElementById("settings-hours").value.trim(),
-              aiTone: document.getElementById("settings-tone").value,
-              dispatchFee: document.getElementById("settings-dispatch-fee").value.trim(),
-              afterHoursPolicy: document.getElementById("settings-after-hours").value.trim(),
-              paymentOptions: document.getElementById("settings-payments").value.trim(),
-              faqs: document.getElementById("settings-faqs").value.trim()
+              aiTone: document.getElementById("settings-tone")?.value || settings.aiTone,
+              dispatchFee: document.getElementById("settings-dispatch-fee")?.value.trim() ?? settings.dispatchFee,
+              afterHoursPolicy: document.getElementById("settings-after-hours")?.value.trim() ?? settings.afterHoursPolicy,
+              paymentOptions: document.getElementById("settings-payments")?.value.trim() ?? settings.paymentOptions,
+              faqs: document.getElementById("settings-faqs")?.value.trim() ?? settings.faqs
             };
             updateProfileBar();
             const saved = await saveData();
@@ -1694,6 +2014,51 @@
             saveStatus.textContent = reason instanceof Error ? `Could not save: ${reason.message}` : "Could not save these settings.";
           }
         });
+        document.getElementById("unlock-custom-ai")?.addEventListener("click", () => {
+          renderView("billing");
+          openCheckoutModal({ mode: "plan", planId: "growth", interval: billingInterval });
+        });
+        document.getElementById("upgrade-seats-btn")?.addEventListener("click", () => {
+          const nextPlan = perks.id === "growth" ? "pro" : "growth";
+          renderView("billing");
+          openCheckoutModal({ mode: "plan", planId: nextPlan, interval: billingInterval });
+        });
+        document.getElementById("unlock-crm-btn")?.addEventListener("click", () => {
+          renderView("billing");
+          openCheckoutModal({ mode: "plan", planId: "pro", interval: billingInterval });
+        });
+        document.getElementById("team-add-form")?.addEventListener("submit", event => {
+          event.preventDefault();
+          const name = document.getElementById("team-member-name").value.trim();
+          const role = document.getElementById("team-member-role").value;
+          if (!name || billing.teamMembers.length >= perks.maxSeats) return;
+          billing.teamMembers.push({ id: createId(), name, role });
+          accountData.billing = billing;
+          saveData();
+          renderSettings();
+        });
+        dashboardContent.querySelectorAll("[data-remove-member]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            billing.teamMembers = billing.teamMembers.filter(m => m.id !== btn.dataset.removeMember);
+            accountData.billing = billing;
+            saveData();
+            renderSettings();
+          });
+        });
+        document.getElementById("crm-connect-btn")?.addEventListener("click", () => {
+          if (billing.crmConnected) {
+            billing.crmConnected = false;
+          } else {
+            const chosen = document.getElementById("crm-provider-select")?.value;
+            if (!chosen) return;
+            billing.crmProvider = chosen;
+            billing.crmConnected = true;
+          }
+          accountData.billing = billing;
+          saveData();
+          renderSettings();
+        });
+        document.getElementById("export-leads-csv")?.addEventListener("click", exportLeadsCsv);
       }
 
       function renderLandingPricing() {
@@ -1804,6 +2169,24 @@
             </article>`;
         }).join("");
 
+        const perks = activePerks();
+        const aiText = Number.isFinite(perks.aiLimit) ? `${billing.aiRepliesUsed} / ${perks.aiLimit} AI replies used` : `${billing.aiRepliesUsed} AI replies (Unlimited)`;
+        const seatText = Number.isFinite(perks.maxSeats) ? `${billing.teamMembers.length} / ${perks.maxSeats} seats` : `${billing.teamMembers.length} seats (Unlimited)`;
+        const activePerksHtml = `
+          <section class="billing-box" style="margin-bottom:1rem">
+            <div class="perk-panel-head" style="margin-bottom:.45rem">
+              <h3 style="margin:0">Active perks on ${escapeHtml(perks.name)}</h3>
+              <span class="perk-meter">${escapeHtml(aiText)} · ${escapeHtml(seatText)}</span>
+            </div>
+            <div class="conversation-badges" style="margin-top:0">
+              <span class="unread-badge">✓ Shared inbox &amp; STOP/START</span>
+              <span class="${perks.customAI ? "unread-badge" : ""}">${perks.customAI ? "✓" : "🔒"} Custom AI tone, fees &amp; FAQs</span>
+              <span class="${perks.pipeline ? "unread-badge" : ""}">${perks.pipeline ? "✓" : "🔒"} Leads, visits &amp; follow-ups</span>
+              <span class="${perks.techRouting ? "unread-badge" : ""}">${perks.techRouting ? "✓" : "🔒"} Tech routing</span>
+              <span class="${perks.paymentLinks ? "unread-badge" : ""}">${perks.paymentLinks ? "✓" : "🔒"} Payment links</span>
+              <span class="${perks.crmSync ? "unread-badge" : ""}">${perks.crmSync ? "✓" : "🔒"} CRM sync &amp; CSV export</span>
+            </div>
+          </section>`;
         dashboardContent.innerHTML = `
           <div class="billing-summary">
             <div>
@@ -1815,6 +2198,7 @@
               <button type="button" class="${billingInterval === "annual" ? "active" : ""}" data-billing-interval="annual">Annual <span class="save-pill">-20%</span></button>
             </div>
           </div>
+          ${activePerksHtml}
           <div class="billing-plans-grid">${planCardsHtml}</div>
           <div class="billing-section-grid">
             <section class="billing-box">
