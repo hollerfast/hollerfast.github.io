@@ -306,6 +306,12 @@
       .remember-row input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--primary); }
       .auth-body .button { width: 100%; border: 0; cursor: pointer; }
       .auth-result { display: none; margin-top: .75rem; border-radius: .55rem; background: var(--accent); padding: .75rem; color: var(--forest); font-size: .875rem; }
+      .email-choice-list { display: grid; gap: .55rem; }
+      .email-choice-list .button { width: 100%; justify-content: space-between; padding-inline: 1rem; height: 2.85rem; cursor: pointer; font-size: .9rem; }
+      .email-choice-copy { display: flex; align-items: center; justify-content: space-between; gap: .5rem; border: 1px dashed var(--border); border-radius: .55rem; background: var(--surface); padding: .6rem .75rem; font-size: .84rem; }
+      .email-choice-copy code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .82rem; color: var(--foreground); overflow-wrap: anywhere; }
+      .email-choice-copy .button { width: auto; height: 2rem; padding-inline: .65rem; font-size: .78rem; white-space: nowrap; flex-shrink: 0; border: 1px solid var(--border); background: white; color: var(--foreground); }
+      .email-choice-copy .button:hover { background: var(--muted); }
       .billing-toggle { display: inline-flex; align-items: center; gap: .35rem; margin-top: 1.5rem; border: 1px solid var(--border); border-radius: 999px; background: var(--card); padding: .25rem; }
       .billing-toggle button { border: 0; border-radius: 999px; background: transparent; padding: .45rem .95rem; color: var(--muted-foreground); font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; transition: .15s ease; }
       .billing-toggle button.active { background: var(--primary); color: white; }
@@ -718,6 +724,26 @@
           <p style="color:var(--muted-foreground)">AI replies are automated suggestions for preview/evaluation only and should not replace licensed plumbing, HVAC, or emergency services (always call 911 or your utility for gas leaks, smoke, or immediate hazards).</p>
         </div>
         <p style="color:var(--muted-foreground)">Questions? Email <a class="footer-email" href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>.</p>
+      </div>
+    </dialog>
+
+    <dialog class="auth-modal" id="pilot-modal">
+      <div class="modal-header">
+        <strong id="pilot-modal-title">Request pilot access</strong>
+        <button class="modal-close" type="button" data-close="pilot-modal" aria-label="Close">×</button>
+      </div>
+      <div class="auth-body" style="display:grid;gap:.85rem">
+        <p id="pilot-modal-copy" style="color:var(--muted-foreground);margin:0">Choose which email app you'd like to use — or copy the address below.</p>
+        <div class="email-choice-list">
+          <a class="button button-primary" id="email-opt-gmail" href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to=dylonmarks@gmail.com&amp;su=HollerFast%20Pilot%20Access" target="_blank" rel="noopener noreferrer"><span>Open in Gmail</span><span aria-hidden="true">→</span></a>
+          <a class="button button-outline" id="email-opt-outlook" href="https://outlook.live.com/mail/0/deeplink/compose?to=dylonmarks@gmail.com&amp;subject=HollerFast%20Pilot%20Access" target="_blank" rel="noopener noreferrer"><span>Open in Outlook (web)</span><span aria-hidden="true">→</span></a>
+          <a class="button button-outline" id="email-opt-yahoo" href="https://compose.mail.yahoo.com/?to=dylonmarks@gmail.com&amp;subject=HollerFast%20Pilot%20Access" target="_blank" rel="noopener noreferrer"><span>Open in Yahoo Mail</span><span aria-hidden="true">→</span></a>
+          <a class="button button-outline" id="email-opt-default" href="mailto:dylonmarks@gmail.com?subject=HollerFast%20Pilot%20Access"><span>Open default mail app</span><span aria-hidden="true">→</span></a>
+        </div>
+        <div class="email-choice-copy">
+          <code>dylonmarks@gmail.com</code>
+          <button class="button button-sm button-outline" type="button" id="copy-pilot-email">Copy email</button>
+        </div>
       </div>
     </dialog>
 
@@ -2855,6 +2881,62 @@
 
       document.getElementById("open-legal-btn")?.addEventListener("click", () => {
         document.getElementById("legal-modal").showModal();
+      });
+
+      const contactEmail = "dylonmarks@gmail.com";
+      function openEmailChooser(isPilot) {
+        const subject = isPilot ? "HollerFast Pilot Access" : "Question about HollerFast";
+        const body = isPilot
+          ? "Hi Dylon,\n\nI'd like to try the free HollerFast 30-day pilot for my plumbing/HVAC shop.\n\nCompany:\nNumber of trucks:\n"
+          : "";
+        const q = (s) => encodeURIComponent(s);
+        document.getElementById("pilot-modal-title").textContent = isPilot ? "Request pilot access" : "Email HollerFast";
+        document.getElementById("pilot-modal-copy").textContent = isPilot
+          ? "Choose which email app you want to use to request a free 30-day pilot spot — or copy the address."
+          : "Choose which email app you want to use to send a question — or copy the address.";
+        document.getElementById("email-opt-gmail").href = `https://mail.google.com/mail/?view=cm&fs=1&to=${contactEmail}&su=${q(subject)}${body ? `&body=${q(body)}` : ""}`;
+        document.getElementById("email-opt-outlook").href = `https://outlook.live.com/mail/0/deeplink/compose?to=${contactEmail}&subject=${q(subject)}${body ? `&body=${q(body)}` : ""}`;
+        document.getElementById("email-opt-yahoo").href = `https://compose.mail.yahoo.com/?to=${contactEmail}&subject=${q(subject)}${body ? `&body=${q(body)}` : ""}`;
+        document.getElementById("email-opt-default").href = `mailto:${contactEmail}?subject=${q(subject)}${body ? `&body=${q(body)}` : ""}`;
+        const copyBtn = document.getElementById("copy-pilot-email");
+        if (copyBtn) copyBtn.textContent = "Copy email";
+        const legalModal = document.getElementById("legal-modal");
+        if (legalModal?.open) legalModal.close();
+        document.getElementById("pilot-modal").showModal();
+      }
+
+      document.querySelectorAll('a[href^="mailto:dylonmarks@gmail.com"]').forEach(link => {
+        link.addEventListener("click", event => {
+          // Allow the "Open default mail app" button inside the chooser itself to proceed normally.
+          if (link.id === "email-opt-default") return;
+          event.preventDefault();
+          const isPilot = /pilot/i.test(link.href) || /pilot/i.test(link.textContent || "");
+          openEmailChooser(isPilot);
+        });
+      });
+
+      document.getElementById("copy-pilot-email")?.addEventListener("click", async () => {
+        const btn = document.getElementById("copy-pilot-email");
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(contactEmail);
+          } else {
+            const temp = document.createElement("textarea");
+            temp.value = contactEmail;
+            temp.style.position = "fixed";
+            temp.style.opacity = "0";
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand("copy");
+            temp.remove();
+          }
+          if (btn) btn.textContent = "✓ Copied!";
+        } catch {
+          if (btn) btn.textContent = "Copy manually";
+        }
+        setTimeout(() => {
+          if (btn) btn.textContent = "Copy email";
+        }, 2000);
       });
 
       document.getElementById("profile-plan-badge").addEventListener("click", () => {
