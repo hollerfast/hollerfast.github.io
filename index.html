@@ -389,37 +389,38 @@
         .status-grid { grid-template-columns: repeat(2, 1fr); }
       }
       @media (max-width: 700px) {
-        .demo-modal { width: calc(100% - .75rem); max-height: calc(100vh - .75rem); }
+        .demo-modal { width: calc(100% - .75rem); max-height: calc(100vh - .75rem); overflow-x: hidden; }
         .demo-modal .modal-header { height: 3.35rem; padding-inline: .85rem; }
-        .dashboard { grid-template-columns: 1fr; background: var(--card); min-height: auto; }
-        .dashboard-nav { position: static; display: flex; gap: .25rem; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; padding: .5rem .65rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .dashboard { grid-template-columns: minmax(0, 1fr); background: var(--card); min-height: auto; }
+        .dashboard-nav { position: static; display: flex; gap: .25rem; min-width: 0; max-width: 100%; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; padding: .5rem .65rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
         .dashboard-nav::-webkit-scrollbar { display: none; }
-        .dashboard-main { border-left: 0; padding: .85rem; }
+        .dashboard-main { min-width: 0; max-width: 100%; border-left: 0; padding: .85rem; }
         .dashboard-heading { margin-bottom: .6rem; }
         .dashboard-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; padding: .48rem .65rem; font-size: .8rem; gap: .35rem; }
         .profile-bar { padding: .45rem .65rem; margin-bottom: .5rem; }
         .cloud-save-status { margin: -.25rem 0 .5rem; font-size: .72rem; }
         .inbox-top-bar > span { display: none; }
         .demo-scenario-bar { align-items: stretch; flex-direction: column; }
-        .inbox-layout { grid-template-columns: 1fr; min-height: auto; }
-        .conversation-list { display: flex; flex-direction: column; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
-        .inbox-tools { width: 100%; padding: .5rem .65rem; }
-        .conversation-items { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); }
+        .inbox-layout { grid-template-columns: minmax(0, 1fr); width: 100%; max-width: 100%; min-height: auto; }
+        .conversation-list { display: flex; flex-direction: column; min-width: 0; width: 100%; max-width: 100%; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); overflow: hidden; }
+        .inbox-tools { min-width: 0; width: 100%; max-width: 100%; padding: .5rem .65rem; }
+        .conversation-items { display: flex; min-width: 0; width: 100%; max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); }
         .conversation-items::-webkit-scrollbar { display: none; }
-        .conversation { flex: 0 0 auto; min-width: 175px; max-width: 220px; border-bottom: 0; border-right: 1px solid var(--border); padding: .6rem .75rem; }
-        .fake-text-form { grid-template-columns: 1fr; }
-        .inline-action-form { grid-template-columns: 1fr; }
-        .team-add-form, .crm-row { grid-template-columns: 1fr; }
+        .conversation { flex: 0 0 auto; min-width: 158px; max-width: 195px; border-bottom: 0; border-right: 1px solid var(--border); padding: .6rem .7rem; }
+        .conversation-pane { min-width: 0; width: 100%; max-width: 100%; }
+        .fake-text-form { grid-template-columns: minmax(0, 1fr); }
+        .inline-action-form { grid-template-columns: minmax(0, 1fr); }
+        .team-add-form, .crm-row { grid-template-columns: minmax(0, 1fr); }
         .thread-header { flex-direction: column; padding: .65rem .75rem; }
         .thread-actions { justify-content: flex-start; }
-        .lead-card, .appointment-card, .followup-card { grid-template-columns: 1fr; }
+        .lead-card, .appointment-card, .followup-card { grid-template-columns: minmax(0, 1fr); }
         .lead-controls { justify-items: start; }
         .reply-form { flex-wrap: wrap; }
         .reply-form input { flex-basis: 100%; }
-        .reply-form .button { flex: 1; }
-        .billing-plans-grid { grid-template-columns: 1fr; }
-        .billing-section-grid { grid-template-columns: 1fr; }
-        .checkout-row { grid-template-columns: 1fr 1fr; }
+        .conversation-pane .reply-form .button { flex: 1 1 140px; padding-inline: .6rem; font-size: .78rem; white-space: nowrap; }
+        .billing-plans-grid { grid-template-columns: minmax(0, 1fr); }
+        .billing-section-grid { grid-template-columns: minmax(0, 1fr); }
+        .checkout-row { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
       }
     </style>
   </head>
