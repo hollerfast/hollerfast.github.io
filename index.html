@@ -721,6 +721,20 @@
       </div>
     </dialog>
 
+    <dialog class="auth-modal" id="device-limit-modal">
+      <div class="modal-header">
+        <strong>Device limit reached</strong>
+        <button class="modal-close" type="button" data-close="device-limit-modal" aria-label="Close">×</button>
+      </div>
+      <div class="auth-body" style="display:grid;gap:.85rem">
+        <p id="device-limit-copy" style="color:var(--muted-foreground);margin:0"></p>
+        <div class="team-list" id="device-limit-list"></div>
+        <button class="button button-primary" type="button" id="device-replace-oldest">Sign out oldest device &amp; continue</button>
+        <button class="button button-outline" type="button" id="device-limit-cancel">Cancel &amp; sign out here</button>
+        <p class="demo-tools-description">Starter allows 2 active devices (e.g. phone + computer). Growth allows 6, and Pro allows unlimited devices.</p>
+      </div>
+    </dialog>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       const sampleConversations = [
@@ -749,10 +763,10 @@
       };
       const leadStages = ["New", "Contacted", "Qualified", "Quoted", "Booked", "Follow-up", "Closed"];
       const PLAN_PERKS = {
-        trial:   { id: "trial",   name: "Free demo trial", rank: 0, aiLimit: 25,       maxSeats: 1,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
-        starter: { id: "starter", name: "Starter",         rank: 1, aiLimit: 250,      maxSeats: 1,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
-        growth:  { id: "growth",  name: "Growth",          rank: 2, aiLimit: 1000,     maxSeats: 3,        customAI: true,  pipeline: true,  techRouting: false, paymentLinks: false, crmSync: false },
-        pro:     { id: "pro",     name: "Pro",             rank: 3, aiLimit: Infinity, maxSeats: Infinity, customAI: true,  pipeline: true,  techRouting: true,  paymentLinks: true,  crmSync: true  }
+        trial:   { id: "trial",   name: "Free demo trial", rank: 0, aiLimit: 25,       maxSeats: 1,        maxDevices: 2,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
+        starter: { id: "starter", name: "Starter",         rank: 1, aiLimit: 250,      maxSeats: 1,        maxDevices: 2,        customAI: false, pipeline: false, techRouting: false, paymentLinks: false, crmSync: false },
+        growth:  { id: "growth",  name: "Growth",          rank: 2, aiLimit: 1000,     maxSeats: 3,        maxDevices: 6,        customAI: true,  pipeline: true,  techRouting: false, paymentLinks: false, crmSync: false },
+        pro:     { id: "pro",     name: "Pro",             rank: 3, aiLimit: Infinity, maxSeats: Infinity, maxDevices: Infinity, customAI: true,  pipeline: true,  techRouting: true,  paymentLinks: true,  crmSync: true  }
       };
       const pricingPlans = [
         {
@@ -861,6 +875,230 @@
       let accountData = null;
       let isGuestDemo = false;
       let cloudSaveQueue = Promise.resolve();
+      let lastSyncedAt = "";
+      let syncChannel = null;
+      let syncPollTimer = null;
+      let pendingDeviceUser = null;
+      let kickedDeviceIds = new Set();
+      const deviceIdKey = "hollerfast.device.id";
+      const deviceMaxIdleMs = 24 * 60 * 60 * 1000;
+
+      function getDeviceInfo() {
+        let id = localStorage.getItem(deviceIdKey);
+        if (!id) {
+          id = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `dev-${createId()}`;
+          localStorage.setItem(deviceIdKey, id);
+        }
+        const ua = navigator.userAgent || "";
+        const os = /iPhone/i.test(ua) ? "iPhone"
+          : /iPad/i.test(ua) ? "iPad"
+            : /Android/i.test(ua) ? "Android"
+              : /Mac/i.test(ua) ? "Mac"
+                : /Windows/i.test(ua) ? "Windows"
+                  : /Linux/i.test(ua) ? "Linux" : "Device";
+        const browser = /Edg\//i.test(ua) ? "Edge"
+          : /Chrome\//i.test(ua) ? "Chrome"
+            : /Safari\//i.test(ua) && !/Chrome\//i.test(ua) ? "Safari"
+              : /Firefox\//i.test(ua) ? "Firefox" : "Browser";
+        return { id, label: `${os} · ${browser}` };
+      }
+
+      function formatLastSeen(iso) {
+        if (!iso) return "Just now";
+        const diffSec = Math.max(0, Math.floor((Date.now() - Date.parse(iso)) / 1000));
+        if (Number.isNaN(diffSec) || diffSec < 45) return "Active now";
+        if (diffSec < 3600) return `${Math.floor(diffSec / 60)}m ago`;
+        if (diffSec < 86400) return `${Math.floor(diffSec / 3600)}h ago`;
+        return "Over 1d ago";
+      }
+
+      function pruneActiveDevices(devices) {
+        const cutoff = Date.now() - deviceMaxIdleMs;
+        if (!Array.isArray(devices)) return [];
+        const seen = new Set();
+        return devices
+          .filter(d => d && typeof d.id === "string" && !kickedDeviceIds.has(d.id))
+          .filter(d => {
+            const ts = Date.parse(d.lastSeen || "");
+            return !Number.isNaN(ts) && ts >= cutoff;
+          })
+          .sort((a, b) => Date.parse(b.lastSeen || 0) - Date.parse(a.lastSeen || 0))
+          .filter(d => {
+            if (seen.has(d.id)) return false;
+            seen.add(d.id);
+            return true;
+          })
+          .slice(0, 50)
+          .map(d => ({
+            id: d.id.slice(0, 80),
+            label: String(d.label || "Device").slice(0, 40),
+            lastSeen: String(d.lastSeen)
+          }));
+      }
+
+      function isUserTyping() {
+        const el = document.activeElement;
+        return Boolean(el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT"));
+      }
+
+      function mergeAccountData(remoteRaw, localRaw) {
+        const remote = normalizeAccountData(remoteRaw);
+        const local = normalizeAccountData(localRaw);
+
+        // Merge conversations by id (keep longer message list & union paymentRequests).
+        const convMap = new Map();
+        const convOrder = [];
+        const addConv = (c, preferIncoming) => {
+          if (!convMap.has(c.id)) {
+            convMap.set(c.id, JSON.parse(JSON.stringify(c)));
+            convOrder.push(c.id);
+            return;
+          }
+          const existing = convMap.get(c.id);
+          const messages = c.messages.length > existing.messages.length
+            ? JSON.parse(JSON.stringify(c.messages))
+            : existing.messages;
+          const payMap = new Map();
+          [...(existing.paymentRequests || []), ...(c.paymentRequests || [])].forEach(pr => {
+            if (!pr?.id) return;
+            const prev = payMap.get(pr.id);
+            if (!prev || pr.status === "Paid") payMap.set(pr.id, pr);
+          });
+          convMap.set(c.id, {
+            ...(preferIncoming ? c : existing),
+            messages,
+            priority: existing.priority || c.priority,
+            optedOut: preferIncoming ? c.optedOut : existing.optedOut,
+            paymentRequests: Array.from(payMap.values())
+          });
+        };
+        local.conversations.forEach(c => addConv(c, false));
+        remote.conversations.forEach(c => addConv(c, true));
+
+        // Merge appointments by id.
+        const apptMap = new Map();
+        [...local.appointments, ...remote.appointments].forEach(a => {
+          if (!a?.id) return;
+          const prev = apptMap.get(a.id);
+          if (!prev || a.status === "Completed") apptMap.set(a.id, a);
+        });
+
+        // Merge invoices by id (newest first).
+        const invMap = new Map();
+        [...local.billing.invoices, ...remote.billing.invoices].forEach(i => {
+          if (i?.id && !invMap.has(i.id)) invMap.set(i.id, i);
+        });
+
+        // Merge active devices by id keeping newest lastSeen.
+        const devMap = new Map();
+        [...local.activeDevices, ...remote.activeDevices].forEach(d => {
+          if (!d?.id || kickedDeviceIds.has(d.id)) return;
+          const prev = devMap.get(d.id);
+          if (!prev || Date.parse(d.lastSeen || 0) >= Date.parse(prev.lastSeen || 0)) {
+            devMap.set(d.id, d);
+          }
+        });
+
+        return {
+          conversations: convOrder.map(id => convMap.get(id)),
+          appointments: Array.from(apptMap.values()),
+          activeDevices: pruneActiveDevices(Array.from(devMap.values())),
+          billing: {
+            ...remote.billing,
+            aiRepliesUsed: Math.max(remote.billing.aiRepliesUsed, local.billing.aiRepliesUsed),
+            invoices: Array.from(invMap.values()).slice(0, 20)
+          }
+        };
+      }
+
+      function stopCloudSync() {
+        if (syncPollTimer) {
+          clearInterval(syncPollTimer);
+          syncPollTimer = null;
+        }
+        if (syncChannel) {
+          supabaseClient.removeChannel(syncChannel);
+          syncChannel = null;
+        }
+      }
+
+      async function forceRemoteSignOut(reasonText) {
+        stopCloudSync();
+        try { await supabaseClient.auth.signOut(); } catch {}
+        activeEmail = null;
+        cloudUserId = null;
+        isGuestDemo = false;
+        profile = null;
+        accountData = null;
+        lastSyncedAt = "";
+        localStorage.removeItem(rememberSessionKey);
+        localStorage.removeItem(rememberedEmailKey);
+        demoModal.close();
+        updateProfileBar();
+        setCloudSaveStatus("");
+        if (reasonText) alert(reasonText);
+      }
+
+      async function pullRemoteChanges() {
+        if (isGuestDemo || !cloudUserId || !accountData) return;
+        try {
+          const { data, error } = await supabaseClient
+            .from("traderelay_profiles")
+            .select("company,settings,data,updated_at")
+            .eq("user_id", cloudUserId)
+            .maybeSingle();
+          if (error || !data) return;
+          if (data.updated_at && lastSyncedAt && Date.parse(data.updated_at) <= Date.parse(lastSyncedAt)) {
+            return;
+          }
+          const remoteNormalized = normalizeAccountData(data.data);
+          const myDevice = getDeviceInfo();
+          const remoteHasMe = remoteNormalized.activeDevices.some(d => d.id === myDevice.id);
+          if (remoteNormalized.activeDevices.length > 0 && !remoteHasMe) {
+            await forceRemoteSignOut("This device was signed out because it was removed or your account hit its active device limit on another device.");
+            return;
+          }
+          const changed = JSON.stringify(remoteNormalized.conversations) !== JSON.stringify(accountData.conversations)
+            || JSON.stringify(remoteNormalized.appointments) !== JSON.stringify(accountData.appointments)
+            || JSON.stringify(remoteNormalized.billing) !== JSON.stringify(accountData.billing)
+            || data.company !== profile.company;
+          accountData = remoteNormalized;
+          profile = {
+            company: data.company || profile.company,
+            settings: { ...defaultSettings, ...(data.settings || {}) }
+          };
+          lastSyncedAt = data.updated_at || new Date().toISOString();
+          updateProfileBar();
+          if (changed && demoModal.open && !isUserTyping()) {
+            renderView(currentView);
+            setCloudSaveStatus("Synced from another device.");
+          }
+        } catch {
+          // Silent transient poll failure; retry on next tick.
+        }
+      }
+
+      function startCloudSync() {
+        stopCloudSync();
+        if (isGuestDemo || !cloudUserId) return;
+        try {
+          syncChannel = supabaseClient
+            .channel(`hollerfast-profile-${cloudUserId}`)
+            .on(
+              "postgres_changes",
+              { event: "UPDATE", schema: "public", table: "traderelay_profiles", filter: `user_id=eq.${cloudUserId}` },
+              () => { pullRemoteChanges(); }
+            )
+            .subscribe();
+        } catch {
+          // Polling fallback handles sync when Realtime isn't enabled.
+        }
+        syncPollTimer = setInterval(() => {
+          if (document.visibilityState === "visible" && !isGuestDemo && cloudUserId) {
+            pullRemoteChanges();
+          }
+        }, 10000);
+      }
       let activeConversation = 0;
       let currentView = "inbox";
       let inboxQuery = "";
@@ -1043,6 +1281,7 @@
         return {
           conversations: JSON.parse(JSON.stringify(sampleConversations)),
           appointments: [],
+          activeDevices: [],
           billing: defaultBilling()
         };
       }
@@ -1077,7 +1316,7 @@
         status.classList.toggle("error", isError);
       }
 
-      function saveData() {
+      function saveData(options = {}) {
         if (isGuestDemo && profile && accountData) {
           localStorage.setItem(guestDataKey, JSON.stringify({
             company: profile.company,
@@ -1088,19 +1327,45 @@
           return Promise.resolve(true);
         }
         if (!cloudUserId || !profile || !accountData) return Promise.resolve();
-        const snapshot = {
-          user_id: cloudUserId,
-          company: profile.company,
-          settings: profile.settings,
-          data: accountData,
-          updated_at: new Date().toISOString()
-        };
+        // Refresh this device's heartbeat before saving.
+        const myDevice = getDeviceInfo();
+        const pruned = pruneActiveDevices(accountData.activeDevices);
+        const existingIdx = pruned.findIndex(d => d.id === myDevice.id);
+        const stampedDevice = { ...myDevice, lastSeen: new Date().toISOString() };
+        if (existingIdx >= 0) pruned[existingIdx] = stampedDevice;
+        else if (!options.skipRegisterDevice) pruned.unshift(stampedDevice);
+        accountData.activeDevices = pruned;
+
         setCloudSaveStatus("Saving…");
         const savePromise = cloudSaveQueue.then(async () => {
+          // Pull latest remote row if available and merge to prevent cross-device overwrites.
+          if (!options.skipMerge) {
+            const { data: latest } = await supabaseClient
+              .from("traderelay_profiles")
+              .select("data,updated_at")
+              .eq("user_id", cloudUserId)
+              .maybeSingle();
+            if (latest?.data && latest.updated_at && (!lastSyncedAt || Date.parse(latest.updated_at) > Date.parse(lastSyncedAt))) {
+              accountData = mergeAccountData(latest.data, accountData);
+              if (kickedDeviceIds.size > 0) {
+                accountData.activeDevices = accountData.activeDevices.filter(d => !kickedDeviceIds.has(d.id));
+              }
+            }
+          }
+          const updatedAt = new Date().toISOString();
+          const snapshot = {
+            user_id: cloudUserId,
+            company: profile.company,
+            settings: profile.settings,
+            data: accountData,
+            updated_at: updatedAt
+          };
           const { error } = await supabaseClient
             .from("traderelay_profiles")
             .upsert(snapshot, { onConflict: "user_id" });
           if (error) throw error;
+          lastSyncedAt = updatedAt;
+          kickedDeviceIds.clear();
           setCloudSaveStatus("Saved to your account.");
           return true;
         });
@@ -1120,6 +1385,7 @@
           throw new Error("Saved demo data is invalid. Reset this profile's demo data and try again.");
         }
         if (!Array.isArray(normalized.appointments)) normalized.appointments = [];
+        normalized.activeDevices = pruneActiveDevices(normalized.activeDevices);
         normalized.billing = normalizeBilling(normalized.billing);
         normalized.conversations.forEach((conversation, index) => {
           if (!Array.isArray(conversation.messages)) {
@@ -1141,14 +1407,14 @@
         return normalized;
       }
 
-      async function loadCloudProfile(user) {
+      async function loadCloudProfile(user, options = {}) {
         if (!user) throw new Error("No signed-in account was found.");
         isGuestDemo = false;
         cloudUserId = user.id;
         activeEmail = user.email || "";
         const { data, error } = await supabaseClient
           .from("traderelay_profiles")
-          .select("company,settings,data")
+          .select("company,settings,data,updated_at")
           .eq("user_id", user.id)
           .maybeSingle();
         if (error) throw error;
@@ -1157,10 +1423,41 @@
           settings: { ...defaultSettings, ...(data?.settings || {}) }
         };
         accountData = normalizeAccountData(data?.data);
+        lastSyncedAt = data?.updated_at || "";
+
+        // Enforce active-device cap for this account's plan tier.
+        const myDevice = getDeviceInfo();
+        const perks = activePerks();
+        const currentDevices = pruneActiveDevices(accountData.activeDevices);
+        const alreadyRegistered = currentDevices.some(d => d.id === myDevice.id);
+        if (!alreadyRegistered && currentDevices.length >= perks.maxDevices) {
+          if (options.replaceOldest) {
+            const keepCount = Math.max(0, perks.maxDevices - 1);
+            const dropped = currentDevices.slice(keepCount);
+            dropped.forEach(d => kickedDeviceIds.add(d.id));
+            accountData.activeDevices = currentDevices.slice(0, keepCount);
+          } else {
+            pendingDeviceUser = user;
+            const limitModal = document.getElementById("device-limit-modal");
+            document.getElementById("device-limit-copy").textContent = `Your ${perks.name} plan allows up to ${perks.maxDevices} active devices (${currentDevices.length} / ${perks.maxDevices} currently signed in).`;
+            document.getElementById("device-limit-list").innerHTML = currentDevices.map(d => `
+              <div class="team-row">
+                <div><strong>${escapeHtml(d.label)}</strong><span>${escapeHtml(formatLastSeen(d.lastSeen))}</span></div>
+                <span class="billing-status-pill active">Active</span>
+              </div>`).join("");
+            if (limitModal && !limitModal.open) limitModal.showModal();
+            throw new Error("DEVICE_LIMIT_REACHED");
+          }
+        }
+
+        const updatedDevices = pruneActiveDevices(accountData.activeDevices).filter(d => d.id !== myDevice.id);
+        updatedDevices.unshift({ ...myDevice, lastSeen: new Date().toISOString() });
+        accountData.activeDevices = updatedDevices;
         activeConversation = 0;
         inboxQuery = "";
         updateProfileBar();
-        if (!data) await saveData();
+        await saveData({ skipMerge: true });
+        startCloudSync();
       }
 
       async function restoreCloudSession() {
@@ -2044,6 +2341,23 @@
 
           <section class="perk-panel">
             <div class="perk-panel-head">
+              <h3>Active devices</h3>
+              <span class="perk-meter ${!isGuestDemo && Number.isFinite(perks.maxDevices) && (accountData.activeDevices || []).length >= perks.maxDevices ? "warn" : ""}">${isGuestDemo ? "This browser only" : Number.isFinite(perks.maxDevices) ? `${(accountData.activeDevices || []).length} / ${perks.maxDevices} devices` : `${(accountData.activeDevices || []).length} / ∞ devices`}</span>
+            </div>
+            ${isGuestDemo
+              ? `<p class="demo-tools-description">Sign in or create an account to sync across your phone and computer in real time (Starter: 2 devices · Growth: 6 · Pro: unlimited).</p>`
+              : `<div class="team-list">${(accountData.activeDevices || []).map(d => {
+                  const isThis = d.id === getDeviceInfo().id;
+                  return `<div class="team-row">
+                    <div><strong>${escapeHtml(d.label)}${isThis ? " (This device)" : ""}</strong><span>${escapeHtml(formatLastSeen(d.lastSeen))}</span></div>
+                    ${isThis ? '<span class="billing-status-pill active">Online</span>' : `<button class="button button-sm button-outline" type="button" data-kick-device="${escapeHtml(d.id)}">Sign out</button>`}
+                  </div>`;
+                }).join("") || '<p class="demo-tools-description">Only this device is connected.</p>'}</div>
+                <p class="demo-tools-description">Changes sync live across signed-in devices with automatic conflict merging. Starter allows up to 2 devices, Growth up to 6, Pro unlimited.</p>`}
+          </section>
+
+          <section class="perk-panel">
+            <div class="perk-panel-head">
               <h3>CRM sync &amp; export</h3>
               <span class="billing-status-pill ${perks.crmSync && billing.crmConnected ? "active" : ""}">${perks.crmSync ? (billing.crmConnected ? `Connected · ${escapeHtml(billing.crmProvider)}` : "Pro unlocked") : "Pro perk"}</span>
             </div>
@@ -2131,6 +2445,15 @@
           renderSettings();
         });
         document.getElementById("export-leads-csv")?.addEventListener("click", exportLeadsCsv);
+        dashboardContent.querySelectorAll("[data-kick-device]").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const targetId = btn.dataset.kickDevice;
+            kickedDeviceIds.add(targetId);
+            accountData.activeDevices = (accountData.activeDevices || []).filter(d => d.id !== targetId);
+            await saveData({ skipMerge: true });
+            renderSettings();
+          });
+        });
       }
 
       function renderLandingPricing() {
@@ -2244,11 +2567,13 @@
         const perks = activePerks();
         const aiText = Number.isFinite(perks.aiLimit) ? `${billing.aiRepliesUsed} / ${perks.aiLimit} AI replies used` : `${billing.aiRepliesUsed} AI replies (Unlimited)`;
         const seatText = Number.isFinite(perks.maxSeats) ? `${billing.teamMembers.length} / ${perks.maxSeats} seats` : `${billing.teamMembers.length} seats (Unlimited)`;
+        const devCount = (accountData?.activeDevices || []).length;
+        const devText = isGuestDemo ? "1 browser" : (Number.isFinite(perks.maxDevices) ? `${devCount} / ${perks.maxDevices} devices` : `${devCount} devices (Unlimited)`);
         const activePerksHtml = `
           <section class="billing-box" style="margin-bottom:1rem">
             <div class="perk-panel-head" style="margin-bottom:.45rem">
               <h3 style="margin:0">Active perks on ${escapeHtml(perks.name)}${billing.status === "canceled" ? " (plan canceled)" : ""}</h3>
-              <span class="perk-meter">${escapeHtml(aiText)} · ${escapeHtml(seatText)}</span>
+              <span class="perk-meter">${escapeHtml(aiText)} · ${escapeHtml(seatText)} · ${escapeHtml(devText)}</span>
             </div>
             <div class="conversation-badges" style="margin-top:0">
               <span class="unread-badge">✓ Shared inbox &amp; STOP/START</span>
@@ -2670,6 +2995,10 @@
           demoModal.showModal();
           renderView("inbox");
         } catch (reason) {
+          if (reason instanceof Error && reason.message === "DEVICE_LIMIT_REACHED") {
+            authModal.close();
+            return;
+          }
           error.textContent = reason instanceof Error ? reason.message : "Could not open this demo profile.";
           error.style.display = "block";
         } finally {
@@ -2677,8 +3006,35 @@
         }
       });
 
+      document.getElementById("device-replace-oldest")?.addEventListener("click", async () => {
+        const limitModal = document.getElementById("device-limit-modal");
+        if (!pendingDeviceUser) { limitModal.close(); return; }
+        try {
+          await loadCloudProfile(pendingDeviceUser, { replaceOldest: true });
+          pendingDeviceUser = null;
+          limitModal.close();
+          demoModal.showModal();
+          renderView("inbox");
+        } catch (reason) {
+          alert(reason instanceof Error ? reason.message : "Could not switch devices.");
+        }
+      });
+
+      document.getElementById("device-limit-cancel")?.addEventListener("click", async () => {
+        pendingDeviceUser = null;
+        document.getElementById("device-limit-modal").close();
+        await forceRemoteSignOut("");
+      });
+
       document.getElementById("signout-button").addEventListener("click", async () => {
         try {
+          const myDevice = getDeviceInfo();
+          if (cloudUserId && accountData) {
+            kickedDeviceIds.add(myDevice.id);
+            accountData.activeDevices = (accountData.activeDevices || []).filter(d => d.id !== myDevice.id);
+            await saveData({ skipMerge: true, skipRegisterDevice: true });
+          }
+          stopCloudSync();
           const { error } = await supabaseClient.auth.signOut();
           if (error) throw error;
           activeEmail = null;
@@ -2686,6 +3042,7 @@
           isGuestDemo = false;
           profile = null;
           accountData = null;
+          lastSyncedAt = "";
           localStorage.removeItem(rememberSessionKey);
           localStorage.removeItem(rememberedEmailKey);
           demoModal.close();
@@ -2694,6 +3051,13 @@
         } catch (reason) {
           setCloudSaveStatus(reason instanceof Error ? `Could not sign out: ${reason.message}` : "Could not sign out.", true);
         }
+      });
+
+      window.addEventListener("focus", () => {
+        if (!isGuestDemo && cloudUserId) pullRemoteChanges();
+      });
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && !isGuestDemo && cloudUserId) pullRemoteChanges();
       });
 
       updateProfileBar();
