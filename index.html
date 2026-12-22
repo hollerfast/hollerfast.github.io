@@ -1103,6 +1103,8 @@
       let currentView = "inbox";
       let inboxQuery = "";
       let aiMaxMessages = 8;
+      const aiInFlightThreads = new Set();
+      const threadManualVersion = new Map();
       let landingInterval = "monthly";
       let billingInterval = "monthly";
       let pendingCheckout = null;
@@ -1609,7 +1611,7 @@
         const aiAtLimit = billing.aiRepliesUsed >= perks.aiLimit;
         const techOptions = ["Unassigned", "Plumbing Crew", "HVAC Crew", ...billing.teamMembers.map(m => m.name)];
         const uniqueTechs = [...new Set(techOptions)];
-        const assignedTech = conversation.assignedTech || (perks.techRouting ? suggestTechByTrade(`${conversation.subject} ${conversation.messages.map(([,t])=>t).join(" ")}`) : "");
+        const assignedTech = conversation.assignedTech || "Unassigned";
         const paymentRequestsHtml = (conversation.paymentRequests || []).map(req => `
           <div class="payment-link-card ${req.status === "Paid" ? "paid" : ""}">
             <strong>${req.status === "Paid" ? "✓ Paid (demo)" : "Demo payment link sent"} · ${formatMoney(req.amount)}</strong>
@@ -1690,7 +1692,7 @@
               <form class="reply-form" id="customer-message-form">
                 <input aria-label="${composerMode === "owner" ? "Owner reply" : "Customer message"}" maxlength="500" required placeholder="${composerMode === "owner" ? "Reply directly as the company…" : "Type as the customer…"}">
                 <button class="button button-primary" type="submit">${composerMode === "owner" ? "Send reply" : "Send as customer"}</button>
-                ${composerMode === "customer" ? '<button class="button button-sm button-outline" id="generate-customer-message" type="button">Generate customer message</button>' : ""}
+                ${composerMode === "customer" ? `<button class="button button-sm button-outline" id="generate-customer-message" type="button" ${(conversation.optedOut || aiInFlightThreads.has(conversation.id)) ? "disabled" : ""}>Generate customer message</button>` : ""}
               </form>
               <p class="ai-status" id="ai-status" aria-live="polite">Checking AI responder…</p>
             </div>
@@ -1845,6 +1847,12 @@
           const text = input.value.trim();
           if (!text) return;
           if (window.__hfComposerMode === "owner") {
+            if (aiInFlightThreads.has(conversation.id)) {
+              const st = document.getElementById("ai-status");
+              if (st) { st.className = "ai-status urgent"; st.textContent = "Please wait for the active AI reply to finish first."; }
+              return;
+            }
+            threadManualVersion.set(conversation.id, (threadManualVersion.get(conversation.id) || 0) + 1);
             conversation.messages.push(["out", text]);
             conversation.unread = false;
             conversation.needsOwner = false;
@@ -1899,6 +1907,7 @@
         }
         return {
           reply: result.reply.trim(),
+          model: typeof result.model === "string" ? result.model : "",
           urgent: Boolean(result.urgent),
           needsOwner: Boolean(result.needsOwner),
           guardrailTriggered: Boolean(result.guardrailTriggered),
@@ -1973,7 +1982,11 @@
           if (st) { st.className = "ai-status error"; st.textContent = `${perks.name} limit reached (${perks.aiLimit} AI replies). Upgrade in Billing & plans to resume auto-replies.`; }
           return;
         }
+        if (aiInFlightThreads.has(conversation.id)) return;
+        const startVersion = threadManualVersion.get(conversation.id) || 0;
+        aiInFlightThreads.add(conversation.id);
         form?.querySelectorAll("input, button").forEach(control => control.disabled = true);
+        document.querySelectorAll("[data-composer-mode]").forEach(btn => btn.disabled = true);
         if (status) {
           status.className = "ai-status";
           status.textContent = "Customer message added. HollerFast AI is responding…";
@@ -1987,12 +2000,18 @@
         saveData();
         try {
           const result = await requestBusinessReply(conversation);
+          if ((threadManualVersion.get(conversation.id) || 0) !== startVersion) {
+            return;
+          }
           conversation.messages.push(["out", result.reply]);
           if (result.urgent) conversation.priority = true;
           if (result.needsOwner) conversation.needsOwner = true;
           if (result.optedOut) conversation.optedOut = true;
-          else accountData.billing.aiRepliesUsed += 1;
+          else if (result.model !== "opt-out" && result.model !== "safety-intercept") {
+            accountData.billing.aiRepliesUsed += 1;
+          }
           saveData();
+          aiInFlightThreads.delete(conversation.id);
           if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
           if (updatedStatus) {
@@ -2015,28 +2034,36 @@
           }
         } catch (reason) {
           saveData();
+          aiInFlightThreads.delete(conversation.id);
           if (currentView === "inbox") renderInbox({ skipStatusRefresh: true });
           const updatedStatus = document.getElementById("ai-status");
           if (updatedStatus) {
             updatedStatus.className = "ai-status error";
             updatedStatus.textContent = reason instanceof Error ? reason.message : "Could not generate an automatic AI reply.";
           }
+        } finally {
+          aiInFlightThreads.delete(conversation.id);
         }
       }
 
       async function generateCustomerMessage(conversation) {
+        if (conversation.optedOut || aiInFlightThreads.has(conversation.id)) return;
         const button = document.getElementById("generate-customer-message");
         const status = document.getElementById("ai-status");
-        button.disabled = true;
-        status.className = "ai-status";
-        status.textContent = "Generating a customer message…";
+        if (button) button.disabled = true;
+        if (status) {
+          status.className = "ai-status";
+          status.textContent = "Generating a customer message…";
+        }
         try {
           const text = await requestCustomerReply(conversation);
           await sendCustomerMessage(conversation, text);
         } catch (reason) {
-          status.className = "ai-status error";
-          status.textContent = reason instanceof Error ? reason.message : "Could not generate a customer message.";
-          button.disabled = false;
+          if (status) {
+            status.className = "ai-status error";
+            status.textContent = reason instanceof Error ? reason.message : "Could not generate a customer message.";
+          }
+          if (button) button.disabled = false;
         }
       }
 
@@ -2258,12 +2285,18 @@
         });
       }
 
+      function csvCell(value) {
+        const raw = String(value ?? "");
+        const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+        return `"${safe.replace(/"/g, '""')}"`;
+      }
+
       function exportLeadsCsv() {
         const rows = [["Name", "Subject", "Stage", "Priority", "Needs Owner", "Opted Out", "Assigned Tech", "Estimated Value", "Follow-up"]];
         (accountData?.conversations || []).forEach(c => {
           rows.push([c.name, c.subject, c.stage, c.priority ? "Yes" : "No", c.needsOwner ? "Yes" : "No", c.optedOut ? "Yes" : "No", c.assignedTech || "", c.estimatedValue || 0, c.followUp || ""]);
         });
-        const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const csv = rows.map(r => r.map(csvCell).join(",")).join("\n");
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
@@ -2524,9 +2557,10 @@
               ${billing.status === "active" && activePlan ? '<button class="button button-sm button-outline" type="button" id="cancel-demo-plan">Cancel plan</button>' : ""}
             </div>`
           : `
-            <p class="demo-tools-description">No demo payment method on file yet. Add a fake test card or choose a plan above.</p>
+            <p class="demo-tools-description">${billing.status === "active" && activePlan ? "No demo card on file — plan remains active until canceled or reset." : "No demo payment method on file yet. Add a test card or choose a plan above."}</p>
             <div class="billing-actions-row">
               <button class="button button-sm button-outline" type="button" id="update-demo-card">Add test card</button>
+              ${billing.status === "active" && activePlan ? '<button class="button button-sm button-outline" type="button" id="cancel-demo-plan">Cancel plan</button>' : ""}
             </div>`;
         const invoicesHtml = billing.invoices.length
           ? `<div class="invoice-list">${billing.invoices.map(invoice => `
