@@ -153,9 +153,19 @@
       .dashboard-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1rem; }
       .dashboard-heading-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
       .dashboard-heading .dashboard-title { margin: 0; }
+      .demo-scenario-details { margin-bottom: .75rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface); }
+      .demo-scenario-details summary { cursor: pointer; padding: .5rem .75rem; font-size: .8rem; font-weight: 700; color: var(--muted-foreground); list-style: none; }
+      .demo-scenario-details summary::-webkit-details-marker { display: none; }
+      .demo-scenario-details summary::before { content: "▸ "; }
+      .demo-scenario-details[open] summary::before { content: "▾ "; }
+      .demo-scenario-details .demo-scenario-bar { margin-bottom: 0; border: 0; border-top: 1px solid var(--border); border-radius: 0 0 .65rem .65rem; padding: .6rem .75rem; }
       .demo-scenario-bar { display: flex; align-items: end; gap: .65rem; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: .65rem; background: var(--surface); padding: .75rem; }
       .demo-scenario-bar label { display: grid; flex: 1; gap: .3rem; color: var(--muted-foreground); font-size: .75rem; font-weight: 700; }
       .demo-scenario-bar select { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .6rem; font: inherit; font-size: .85rem; }
+      .conversation-items { display: contents; }
+      .inline-upgrade-note { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--border); background: #eef7f2; padding: .55rem .85rem; font-size: .78rem; color: var(--forest); }
+      .inline-upgrade-note[hidden] { display: none; }
+      .inline-upgrade-note .button { height: 1.9rem; padding-inline: .6rem; font-size: .72rem; white-space: nowrap; }
       .fake-text-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; border: 1px dashed var(--border); border-radius: .7rem; background: var(--surface); padding: .75rem; }
       .fake-text-form[hidden] { display: none; }
       .fake-text-form input { min-width: 0; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .6rem .7rem; font: inherit; font-size: .85rem; }
@@ -379,17 +389,28 @@
         .status-grid { grid-template-columns: repeat(2, 1fr); }
       }
       @media (max-width: 700px) {
-        .dashboard { grid-template-columns: 1fr; background: var(--card); }
-        .dashboard-nav { position: static; display: flex; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
-        .dashboard-main { border-left: 0; }
-        .dashboard-nav button { width: auto; white-space: nowrap; }
+        .demo-modal { width: calc(100% - .75rem); max-height: calc(100vh - .75rem); }
+        .demo-modal .modal-header { height: 3.35rem; padding-inline: .85rem; }
+        .dashboard { grid-template-columns: 1fr; background: var(--card); min-height: auto; }
+        .dashboard-nav { position: static; display: flex; gap: .25rem; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; padding: .5rem .65rem; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .dashboard-nav::-webkit-scrollbar { display: none; }
+        .dashboard-main { border-left: 0; padding: .85rem; }
+        .dashboard-heading { margin-bottom: .6rem; }
+        .dashboard-nav button { width: auto; flex: 0 0 auto; white-space: nowrap; padding: .48rem .65rem; font-size: .8rem; gap: .35rem; }
+        .profile-bar { padding: .45rem .65rem; margin-bottom: .5rem; }
+        .cloud-save-status { margin: -.25rem 0 .5rem; font-size: .72rem; }
+        .inbox-top-bar > span { display: none; }
         .demo-scenario-bar { align-items: stretch; flex-direction: column; }
-        .inbox-layout { grid-template-columns: 1fr; }
-        .conversation-list { display: flex; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
-        .conversation { min-width: 150px; }
+        .inbox-layout { grid-template-columns: 1fr; min-height: auto; }
+        .conversation-list { display: flex; flex-direction: column; max-height: none; border-right: 0; border-bottom: 1px solid var(--border); overflow: visible; }
+        .inbox-tools { width: 100%; padding: .5rem .65rem; }
+        .conversation-items { display: flex; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-top: 1px solid var(--border); }
+        .conversation-items::-webkit-scrollbar { display: none; }
+        .conversation { flex: 0 0 auto; min-width: 175px; max-width: 220px; border-bottom: 0; border-right: 1px solid var(--border); padding: .6rem .75rem; }
         .fake-text-form { grid-template-columns: 1fr; }
         .inline-action-form { grid-template-columns: 1fr; }
-        .thread-header { flex-direction: column; }
+        .team-add-form, .crm-row { grid-template-columns: 1fr; }
+        .thread-header { flex-direction: column; padding: .65rem .75rem; }
         .thread-actions { justify-content: flex-start; }
         .lead-card, .appointment-card, .followup-card { grid-template-columns: 1fr; }
         .lead-controls { justify-items: start; }
@@ -431,10 +452,10 @@
               <h1>Stay on the tools. <span>Never lose a customer message.</span></h1>
               <p class="hero-copy">HollerFast is an AI customer communication platform being built for plumbing and HVAC companies — one simple place for conversations, leads, appointments and follow-ups.</p>
               <div class="hero-actions">
-                <a class="button button-primary" href="#status">Explore the demo dashboard <span aria-hidden="true">→</span></a>
-                <a class="button button-outline" href="#status">See what's ready</a>
+                <a class="button button-primary" href="#demo" data-open-demo>Explore the preview <span aria-hidden="true">→</span></a>
+                <a class="button button-outline" href="mailto:dylonmarks@gmail.com?subject=HollerFast%20Pilot%20Access">Join the free pilot</a>
               </div>
-              <p class="demo-note">Try the demo without signing in, send fake customer texts, and track your stats. No real SMS is sent.</p>
+              <p class="demo-note">Test real AI replies right in your browser — no sign-in required. No real texts are sent.</p>
             </div>
             <div class="hero-preview-wrap" aria-label="Sample conversation preview">
               <div class="hero-preview-back" aria-hidden="true"></div>
@@ -480,7 +501,7 @@
             <h2 class="section-title">Three steps, from first message to booked job</h2>
             <ol class="steps">
               <li class="step"><span class="step-number">01</span><h3>A customer reaches out</h3><p>By text, website chat, or a call you couldn't pick up.</p></li>
-              <li class="step"><span class="step-number">02</span><h3>HollerFast responds</h3><p>The assistant gathers the details and offers a time that fits your schedule.</p></li>
+              <li class="step"><span class="step-number">02</span><h3>HollerFast responds</h3><p>The assistant acknowledges the issue, answers common questions from your shop's info, and captures details for your team.</p></li>
               <li class="step"><span class="step-number">03</span><h3>You stay in control</h3><p>Review everything in your dashboard and step in whenever you like.</p></li>
             </ol>
           </div>
@@ -490,7 +511,7 @@
           <div class="mx-auto max-w-6xl px-4">
             <p class="section-kicker">Planned launch pricing</p>
             <h2 class="section-title">Simple plans that pay for themselves in one job</h2>
-            <p class="section-intro">Target pricing once live SMS rolls out after our early pilot. Right now you can test the AI responder, safety alerts, lead tracking, visits, and follow-ups live — checkout in this preview is simulated (no real card charged).</p>
+            <p class="section-intro">Planned launch pricing once live SMS rolls out after our pilot. Inside the preview, switch plans with the free test card (no real charge) to try each tier's perks.</p>
             <div class="billing-toggle" role="group" aria-label="Billing interval">
               <button type="button" class="active" data-landing-interval="monthly">Monthly</button>
               <button type="button" data-landing-interval="annual">Annual <span class="save-pill">Save 20%</span></button>
@@ -511,17 +532,20 @@
               <li class="status-row"><span class="status-icon ready"></span><strong>Fake texts, replies and stats</strong><span class="status-note ready">Ready to test</span></li>
               <li class="status-row"><span class="status-icon ready"></span><strong>Plan tiers &amp; demo checkout</strong><span class="status-note ready">Simulated — no charge</span></li>
               <li class="status-row"><span class="status-icon pending"></span><strong>Live SMS texting</strong><span class="status-note">Not connected yet</span></li>
-              <li class="status-row"><span class="status-icon pending" id="home-ai-icon"></span><strong>Public AI replies</strong><span class="status-note" id="home-ai-note">Checking public AI…</span></li>
-              <li class="status-row"><span class="status-icon ready"></span><strong>Secure accounts and cloud sync</strong><span class="status-note ready">Supabase connected</span></li>
+              <li class="status-row"><span class="status-icon pending" id="home-ai-icon"></span><strong>AI auto-replies</strong><span class="status-note" id="home-ai-note">Checking AI responder…</span></li>
+              <li class="status-row"><span class="status-icon ready"></span><strong>Secure accounts &amp; saved data</strong><span class="status-note ready">Connected</span></li>
             </ul>
           </div>
         </section>
 
         <section class="cta-wrap" style="padding-top:4rem">
           <div class="cta mx-auto max-w-6xl">
-            <h2>See how your day could look</h2>
-            <p>Try fake customer texts and watch your stats update without signing in.</p>
-            <a class="button" href="#status">Explore the demo dashboard <span aria-hidden="true">→</span></a>
+            <h2>Want to try it with your shop?</h2>
+            <p>Test the AI responder right now — or email us to grab one of our early 30-day pilot spots.</p>
+            <div style="display:flex;flex-wrap:wrap;gap:.75rem;justify-content:center;margin-top:2rem">
+              <a class="button" style="margin-top:0" href="#demo" data-open-demo>Open the live preview <span aria-hidden="true">→</span></a>
+              <a class="button button-outline" style="margin-top:0;background:transparent;color:white;border-color:rgba(255,255,255,.45)" href="mailto:dylonmarks@gmail.com?subject=HollerFast%20Pilot%20Access">Request pilot access</a>
+            </div>
           </div>
         </section>
       </main>
@@ -567,16 +591,19 @@
             <span id="profile-email"></span>
           </div>
           <p class="cloud-save-status" id="cloud-save-status" role="status"></p>
-          <div class="demo-scenario-bar">
-            <label for="scenario-select">Demo scenario
-              <select id="scenario-select">
-                <option value="plumbing-leak">Urgent plumbing leak</option>
-                <option value="hvac-no-heat">After-hours no-heat call</option>
-                <option value="quote-followup">Quote request and follow-up</option>
-              </select>
-            </label>
-            <button class="button button-sm button-primary" id="load-scenario" type="button">Load scenario</button>
-          </div>
+          <details class="demo-scenario-details" id="demo-scenario-details">
+            <summary>Load a sample scenario</summary>
+            <div class="demo-scenario-bar">
+              <label for="scenario-select">Scenario
+                <select id="scenario-select">
+                  <option value="plumbing-leak">Urgent plumbing leak</option>
+                  <option value="hvac-no-heat">After-hours no-heat call</option>
+                  <option value="quote-followup">Quote request and follow-up</option>
+                </select>
+              </label>
+              <button class="button button-sm button-primary" id="load-scenario" type="button">Load</button>
+            </div>
+          </details>
           <div id="dashboard-content"></div>
           <div style="display:flex;justify-content:flex-end;margin-top:.75rem">
             <button class="button button-sm button-outline" id="signout-button" type="button">Sign out</button>
@@ -612,7 +639,7 @@
         <button class="button button-primary" type="submit" id="auth-submit">Log in</button>
         <div class="auth-result" id="auth-result" role="status"></div>
         <div class="auth-error" id="auth-error" role="alert"></div>
-        <div class="local-note">Accounts and demo data are saved securely in Supabase. This demo does not send actual SMS.</div>
+        <div class="local-note">Your account data is saved securely in the cloud. Real SMS is not connected yet in this preview.</div>
       </form>
     </dialog>
 
@@ -712,7 +739,7 @@
             "Missed-call text-back",
             "Shared SMS & web chat inbox",
             "Up to 250 AI auto-replies / mo",
-            "1 phone number & 1 user seat"
+            "1 phone number & 1 tech login"
           ]
         },
         {
@@ -728,7 +755,7 @@
             "Custom AI tone, hours & service area",
             "Up to 1,000 AI auto-replies / mo",
             "Lead pipeline, bookings & follow-ups",
-            "Up to 3 user seats"
+            "Up to 3 tech & office logins"
           ]
         },
         {
@@ -742,7 +769,7 @@
             "Everything in Growth",
             "Unlimited AI auto-replies",
             "Route texts to the right tech",
-            "Unlimited team logins",
+            "Unlimited techs & office staff",
             "CRM sync (ServiceTitan, Jobber, Housecall Pro)",
             "Customer deposit & invoice text links"
           ]
@@ -1041,13 +1068,13 @@
           data: accountData,
           updated_at: new Date().toISOString()
         };
-        setCloudSaveStatus("Saving to Supabase…");
+        setCloudSaveStatus("Saving…");
         const savePromise = cloudSaveQueue.then(async () => {
           const { error } = await supabaseClient
             .from("traderelay_profiles")
             .upsert(snapshot, { onConflict: "user_id" });
           if (error) throw error;
-          setCloudSaveStatus("Saved securely to Supabase.");
+          setCloudSaveStatus("Saved to your account.");
           return true;
         });
         cloudSaveQueue = savePromise.catch(() => {});
@@ -1151,7 +1178,7 @@
         const { data, error } = await supabaseClient.auth.getSession();
         if (error) throw error;
         const token = data.session?.access_token;
-        if (!token) throw new Error("Sign in to use the public AI responder.");
+        if (!token) throw new Error("Sign in to use the AI responder.");
         return {
           "Content-Type": "application/json",
           Authorization: `Bearer ${token}`
@@ -1275,6 +1302,7 @@
                 <input id="conversation-search" type="search" aria-label="Search conversations" placeholder="Search…" value="${escapeHtml(inboxQuery)}">
                 <span>${visibleConversations.length}</span>
               </div>
+              <div class="conversation-items">
               ${visibleConversations.map(({ conversation: item, index }) => `
                 <button class="conversation ${index === activeConversation ? "active" : ""} ${item.unread ? "unread" : ""}" type="button" data-conversation="${index}">
                   <strong>${escapeHtml(item.name)}</strong><span>${escapeHtml(item.subject)}</span>
@@ -1287,6 +1315,7 @@
                     <span>${escapeHtml(item.stage)}</span>
                   </span>
                 </button>`).join("")}
+              </div>
             </div>
             <div class="conversation-pane">
               <div class="thread-header">
@@ -1301,12 +1330,16 @@
                 </div>
               </div>
               <div class="thread-subbar">
-                <button class="button button-outline" id="toggle-visit-form" type="button">${perks.pipeline ? "Book sample visit" : "🔒 Book visit (Growth)"}</button>
+                <button class="button button-outline" id="toggle-visit-form" type="button">${perks.pipeline ? "Book visit" : "🔒 Book visit (Growth)"}</button>
                 <button class="button button-outline" id="toggle-followup-form" type="button">${perks.pipeline ? "Schedule follow-up" : "🔒 Follow-up (Growth)"}</button>
                 <button class="button button-outline" id="toggle-paylink-form" type="button">${perks.paymentLinks ? "Send payment link" : "🔒 Payment link (Pro)"}</button>
                 ${conversation.needsOwner ? '<button class="button button-outline" id="mark-owner-handled" type="button">✓ Mark handled</button>' : ""}
                 <span class="perk-meter ${aiAtLimit ? "warn" : ""}" title="AI auto-replies used on ${escapeHtml(perks.name)}">AI: ${escapeHtml(aiLimitLabel)}</span>
                 ${conversation.optedOut ? '<span class="billing-status-pill canceled" style="align-self:center">Opted out (reply START to resume)</span>' : ""}
+              </div>
+              <div class="inline-upgrade-note" id="inline-upgrade-note" hidden>
+                <span id="inline-upgrade-text"></span>
+                <button class="button button-primary" type="button" id="inline-upgrade-btn">View plans</button>
               </div>
               <form class="inline-action-form" id="book-visit-form" hidden>
                 <label>Date<input id="visit-date" type="date" required value="${defaultFollowUpDate()}"></label>
@@ -1335,7 +1368,7 @@
                 <button class="button button-primary" type="submit">${composerMode === "owner" ? "Send reply" : "Send as customer"}</button>
                 ${composerMode === "customer" ? '<button class="button button-sm button-outline" id="generate-customer-message" type="button">Generate customer message</button>' : ""}
               </form>
-              <p class="ai-status" id="ai-status" aria-live="polite">Checking public AI…</p>
+              <p class="ai-status" id="ai-status" aria-live="polite">Checking AI responder…</p>
             </div>
           </div>`;
 
@@ -1368,6 +1401,18 @@
         const visitForm = document.getElementById("book-visit-form");
         const followupForm = document.getElementById("schedule-followup-form");
         const paylinkForm = document.getElementById("paylink-form");
+        const upgradeNote = document.getElementById("inline-upgrade-note");
+        const upgradeText = document.getElementById("inline-upgrade-text");
+        function showInlineUpgrade(featureLabel, requiredPlan) {
+          visitForm.hidden = true;
+          followupForm.hidden = true;
+          paylinkForm.hidden = true;
+          upgradeText.textContent = `${featureLabel} unlocks on ${requiredPlan}. Switch plans anytime with the free test card (no real charge).`;
+          upgradeNote.hidden = false;
+        }
+        document.getElementById("inline-upgrade-btn")?.addEventListener("click", () => {
+          renderView("billing");
+        });
         document.getElementById("thread-tech")?.addEventListener("change", event => {
           conversation.assignedTech = event.currentTarget.value;
           saveData();
@@ -1375,30 +1420,30 @@
         });
         document.getElementById("toggle-visit-form").addEventListener("click", () => {
           if (!perks.pipeline) {
-            renderView("billing");
-            openCheckoutModal({ mode: "plan", planId: "growth", interval: billingInterval });
+            showInlineUpgrade("Booking visits", "Growth ($249/mo)");
             return;
           }
+          upgradeNote.hidden = true;
           followupForm.hidden = true;
           paylinkForm.hidden = true;
           visitForm.hidden = !visitForm.hidden;
         });
         document.getElementById("toggle-followup-form").addEventListener("click", () => {
           if (!perks.pipeline) {
-            renderView("billing");
-            openCheckoutModal({ mode: "plan", planId: "growth", interval: billingInterval });
+            showInlineUpgrade("Scheduling follow-ups", "Growth ($249/mo)");
             return;
           }
+          upgradeNote.hidden = true;
           visitForm.hidden = true;
           paylinkForm.hidden = true;
           followupForm.hidden = !followupForm.hidden;
         });
         document.getElementById("toggle-paylink-form").addEventListener("click", () => {
           if (!perks.paymentLinks) {
-            renderView("billing");
-            openCheckoutModal({ mode: "plan", planId: "pro", interval: billingInterval });
+            showInlineUpgrade("Sending payment links", "Pro ($399/mo)");
             return;
           }
+          upgradeNote.hidden = true;
           visitForm.hidden = true;
           followupForm.hidden = true;
           paylinkForm.hidden = !paylinkForm.hidden;
@@ -1524,9 +1569,9 @@
           })
         });
         const result = await response.json();
-        if (!response.ok) throw new Error(result.error || "Could not generate a public AI reply.");
+        if (!response.ok) throw new Error(result.error || "Could not generate an AI reply.");
         if (typeof result.reply !== "string" || !result.reply.trim()) {
-          throw new Error("The public AI returned an empty reply. Try again.");
+          throw new Error("The AI returned an empty reply. Try again.");
         }
         return {
           reply: result.reply.trim(),
@@ -1691,11 +1736,11 @@
           }
           if (!status) return;
           status.className = result.available ? "ai-status ready" : "ai-status";
-          status.textContent = result.message || "Public AI status unavailable.";
+          status.textContent = result.message || "AI responder status unavailable.";
         } catch {
           if (!status) return;
           status.className = "ai-status error";
-          status.textContent = "Public AI service unavailable.";
+          status.textContent = "AI responder temporarily unavailable.";
         }
       }
 
@@ -1705,17 +1750,17 @@
         try {
           const response = await fetch(`${aiApiUrl}/api/ai-status`);
           const result = await response.json();
-          if (!response.ok) throw new Error("Could not check public AI status.");
+          if (!response.ok) throw new Error("Could not check AI status.");
           if (Number.isInteger(result.maxMessages) && result.maxMessages >= 8) {
             aiMaxMessages = Math.min(result.maxMessages, 16);
           }
           icon.className = `status-icon ${result.available ? "ready" : "pending"}`;
           note.className = result.available ? "status-note ready" : "status-note";
-          note.textContent = result.available ? "Ready for public AI" : "Temporarily unavailable";
+          note.textContent = result.available ? "Live & ready" : "Temporarily unavailable";
         } catch {
           icon.className = "status-icon pending";
           note.className = "status-note";
-          note.textContent = "Could not check public AI";
+          note.textContent = "Status unavailable";
         }
       }
 
@@ -1744,10 +1789,10 @@
         dashboardContent.innerHTML = `
           <div class="stats-grid">
             <article class="stats-card"><strong>${received}</strong><span>Incoming texts</span></article>
-            <article class="stats-card"><strong>${sent}</strong><span>Replies sent</span></article>
+            <article class="stats-card"><strong>${sent}</strong><span>Total replies (incl. seeded)</span></article>
             <article class="stats-card"><strong>${aiMeterLabel}</strong><span>AI replies (${escapeHtml(perks.name)})</span></article>
             <article class="stats-card"><strong>${replyRate}%</strong><span>Threads with a reply</span></article>
-            <article class="stats-card"><strong>${scheduled}</strong><span>Upcoming sample visits</span></article>
+            <article class="stats-card"><strong>${scheduled}</strong><span>Upcoming visits</span></article>
             <article class="stats-card"><strong>${priority}</strong><span>Priority leads</span></article>
             <article class="stats-card"><strong>${needsOwnerCount}</strong><span>Needs owner follow-up</span></article>
             <article class="stats-card"><strong>${formatMoney(perks.pipeline ? pipelineValue : demoCollected)}</strong><span>${perks.pipeline ? "Open estimated pipeline" : "Demo payments collected"}</span></article>
@@ -1755,7 +1800,7 @@
           </div>
           <h3 class="stats-section-title">Recent customer activity</h3>
           <div class="stats-activity">${recent || "<p>No activity yet. Click “+ New customer text” in Inbox to get started.</p>"}</div>
-          <p class="local-note">Sample amounts and activity are for demonstration only. Stats include sample and test messages saved ${isGuestDemo ? "in this browser" : "to your Supabase account"}.</p>`;
+          <p class="local-note">Estimates and activity are saved ${isGuestDemo ? "in this browser" : "to your account"} for preview purposes.</p>`;
       }
 
       function renderLeads() {
@@ -1785,10 +1830,10 @@
           <div class="stats-grid">
             <article class="stats-card"><strong>${openLeads.length}</strong><span>Open leads</span></article>
             <article class="stats-card"><strong>${quoted}</strong><span>Quotes sent</span></article>
-            <article class="stats-card"><strong>${booked}</strong><span>Sample jobs booked</span></article>
+            <article class="stats-card"><strong>${booked}</strong><span>Jobs booked</span></article>
             <article class="stats-card"><strong>${formatMoney(pipelineValue)}</strong><span>Estimated open pipeline</span></article>
           </div>
-          <h3 class="stats-section-title">Lead pipeline <span class="demo-tools-description">· demo values</span></h3>
+          <h3 class="stats-section-title">Lead pipeline</h3>
           <div class="lead-list">${leadCards}</div>`;
         document.querySelectorAll("[data-lead-stage]").forEach(select => {
           select.addEventListener("change", () => {
@@ -1824,9 +1869,9 @@
                 ? `<div class="demo-tools-actions"><button class="button button-sm button-outline" type="button" data-complete-appointment="${escapeHtml(appointment.id)}">Mark complete</button><button class="button button-sm button-outline" type="button" data-cancel-appointment="${escapeHtml(appointment.id)}">Cancel</button></div>`
                 : ""}
             </article>`).join("")
-          : `<article class="data-card"><strong>No sample visits booked</strong><p>Open a conversation and choose “Book sample visit” to add one.</p></article>`;
+          : `<article class="data-card"><strong>No visits booked</strong><p>Open a conversation and choose “Book visit” to add one.</p></article>`;
         dashboardContent.innerHTML = `
-          <div class="stats-grid"><article class="stats-card"><strong>${appointments.filter(appointment => appointment.status === "Scheduled").length}</strong><span>Upcoming sample visits</span></article><article class="stats-card"><strong>${appointments.filter(appointment => appointment.status === "Completed").length}</strong><span>Completed sample visits</span></article></div>
+          <div class="stats-grid"><article class="stats-card"><strong>${appointments.filter(appointment => appointment.status === "Scheduled").length}</strong><span>Upcoming visits</span></article><article class="stats-card"><strong>${appointments.filter(appointment => appointment.status === "Completed").length}</strong><span>Completed visits</span></article></div>
           <h3 class="stats-section-title">Appointment list</h3><div class="appointment-list">${cards}</div>
           <p class="local-note">These are demo appointments only; no calendar or customer is contacted.</p>`;
         document.querySelectorAll("[data-complete-appointment]").forEach(button => {
@@ -1924,7 +1969,7 @@
           <form class="settings-form" id="company-settings-form">
             <label for="settings-company">Company name<input id="settings-company" required maxlength="80" value="${escapeHtml(profile.company || "")}"></label>
             <label for="settings-services">Services offered<textarea id="settings-services" maxlength="300" placeholder="Repairs, maintenance, installation…">${escapeHtml(settings.services)}</textarea></label>
-            <label for="settings-area">Service area<input id="settings-area" maxlength="120" value="${escapeHtml(settings.serviceArea)}" placeholder="Cities or ZIP codes"></label>
+            <label for="settings-area">Service area<input id="settings-area" aria-label="Service area" maxlength="120" value="${escapeHtml(settings.serviceArea)}" placeholder="Cities or ZIP codes"></label>
             <label for="settings-hours">Business hours<input id="settings-hours" maxlength="120" value="${escapeHtml(settings.businessHours)}"></label>
             ${perks.customAI ? `
               <label for="settings-tone">AI reply style<select id="settings-tone">${tones.map(tone => `<option ${settings.aiTone === tone ? "selected" : ""}>${tone}</option>`).join("")}</select></label>
@@ -2009,7 +2054,7 @@
             updateProfileBar();
             const saved = await saveData();
             if (!saved) throw new Error(isGuestDemo ? "Could not save in this browser." : "The cloud save did not complete.");
-            saveStatus.textContent = isGuestDemo ? "Saved in this browser." : "Saved securely to Supabase.";
+            saveStatus.textContent = isGuestDemo ? "Saved in this browser." : "Saved to your account.";
           } catch (reason) {
             saveStatus.textContent = reason instanceof Error ? `Could not save: ${reason.message}` : "Could not save these settings.";
           }
@@ -2210,7 +2255,7 @@
               ${invoicesHtml}
             </section>
           </div>
-          <p class="local-note">Demo billing only: payments are simulated and no real charges happen. Only card brand, last 4 digits, and expiry are saved (${isGuestDemo ? "in this browser" : "to your Supabase demo profile"}).</p>`;
+          <p class="local-note">Simulated billing only — no real charges happen. Only card brand, last 4 digits, and expiry are saved (${isGuestDemo ? "in this browser" : "to your account"}).</p>`;
 
         dashboardContent.querySelectorAll("[data-billing-interval]").forEach(button => {
           button.addEventListener("click", () => {
@@ -2290,6 +2335,11 @@
         const titles = { inbox: "Inbox", stats: "My stats", leads: "Leads", appointments: "Appointments", followups: "Follow-ups", billing: "Billing & plans", settings: "Company setup" };
         document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
         document.querySelector(".dashboard-heading .dashboard-title").textContent = titles[view] || "Inbox";
+        const scenarioDetails = document.getElementById("demo-scenario-details");
+        if (scenarioDetails) {
+          scenarioDetails.hidden = view !== "inbox";
+          if (view !== "inbox") scenarioDetails.open = false;
+        }
         if (view === "inbox") {
           renderInbox();
           return;
@@ -2341,14 +2391,14 @@
       function openAuth(mode) {
         const signup = mode === "signup";
         document.getElementById("auth-title").textContent = signup ? "Sign up" : "Log in";
-        document.getElementById("auth-heading").textContent = signup ? "Create your demo profile" : "Welcome back";
+        document.getElementById("auth-heading").textContent = signup ? "Create your account" : "Welcome back";
         document.getElementById("auth-copy").textContent = signup
-          ? "Create a secure account to save your demo messages and stats in the cloud."
-          : "Sign in with your Supabase account.";
+          ? "Save your company setup, conversations, and stats across devices."
+          : "Sign in to your HollerFast account.";
         document.getElementById("name-field").hidden = !signup;
         document.getElementById("auth-name").required = signup;
         document.getElementById("auth-password").autocomplete = signup ? "new-password" : "current-password";
-        document.getElementById("auth-submit").textContent = signup ? "Create profile" : "Sign in";
+        document.getElementById("auth-submit").textContent = signup ? "Create account" : "Sign in";
         document.getElementById("auth-result").style.display = "none";
         document.getElementById("auth-error").style.display = "none";
         document.getElementById("auth-form").reset();
@@ -2360,21 +2410,24 @@
 
       function resetDemoData() {
         accountData = cloneSampleData();
+        if (profile) {
+          profile.company = isGuestDemo ? "HollerFast" : (profile.company || "HollerFast");
+          profile.settings = { ...defaultSettings };
+        }
         activeConversation = 0;
         inboxQuery = "";
         billingInterval = "monthly";
+        window.__hfComposerMode = "customer";
         saveData();
         updateProfileBar();
         document.getElementById("scenario-select").value = "plumbing-leak";
         document.querySelector('[data-view="inbox"]').click();
       }
 
-      document.querySelectorAll("a[href='#status']").forEach(link => {
+      document.querySelectorAll("[data-open-demo]").forEach(link => {
         link.addEventListener("click", event => {
-          if (link.textContent.includes("demo") || link.textContent.includes("dashboard")) {
-            event.preventDefault();
-            openDashboard();
-          }
+          event.preventDefault();
+          openDashboard();
         });
       });
 
