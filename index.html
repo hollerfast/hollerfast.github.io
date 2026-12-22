@@ -250,7 +250,8 @@
       #paylink-form .button, #book-visit-form .button { grid-column: 1 / -1; justify-self: start; height: 2.3rem; }
       #paylink-form label, #book-visit-form label { white-space: nowrap; }
       .team-add-form input, .team-add-form select { min-width: 0; border: 1px solid var(--border); border-radius: .5rem; background: white; padding: .5rem .6rem; font: inherit; font-size: .82rem; }
-      .payment-link-card { max-width: 85%; margin-left: auto; border: 1px solid var(--primary); border-radius: .85rem; background: #eef7f2; padding: .7rem .9rem; display: grid; gap: .35rem; font-size: .84rem; }
+      .payment-link-card { max-width: 85%; margin-left: auto; border: 1px solid var(--primary); border-radius: .85rem; background: #eef7f2; padding: .7rem .9rem; display: grid; gap: .35rem; font-size: .84rem; overflow-wrap: anywhere; word-break: break-word; }
+      .payment-link-card span { overflow-wrap: anywhere; word-break: break-word; }
       .payment-link-card.paid { border-color: var(--success); background: #e4f2e9; }
       .payment-link-card .button { justify-self: start; height: 2rem; padding-inline: .65rem; font-size: .75rem; }
       .inbox-top-bar { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin-bottom: .65rem; flex-wrap: wrap; }
@@ -265,6 +266,7 @@
       .conversation-pane .reply-form .button { height: 2.4rem; padding-inline: .9rem; font-size: .82rem; white-space: nowrap; }
       .inbox-tools { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding: .65rem; border-bottom: 1px solid var(--border); }
       .inbox-tools input { min-width: 0; width: 100%; border: 1px solid var(--border); border-radius: .5rem; padding: .55rem .65rem; font: inherit; font-size: .8rem; }
+      .inbox-tools span { white-space: nowrap; flex-shrink: 0; font-size: .78rem; color: var(--muted-foreground); font-weight: 700; }
       .thread-header { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .75rem; border-bottom: 1px solid var(--border); padding: .8rem 1rem; }
       .thread-header h3 { font-size: .95rem; }
       .thread-header p { margin-top: .2rem; color: var(--muted-foreground); font-size: .75rem; }
@@ -366,8 +368,10 @@
       .checkout-banner button { border: 0; background: transparent; color: var(--primary); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; white-space: nowrap; }
       .checkout-error { display: none; margin-top: .75rem; border-radius: .55rem; background: #fff0ef; padding: .7rem; color: #9c2c22; font-size: .82rem; }
       .demo-modal { width: min(1020px, calc(100% - 2rem)); }
-      @media (min-width: 640px) {
+      @media (min-width: 860px) {
         .pricing-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      }
+      @media (min-width: 640px) {
         .px-4 { padding-inline: 1.5rem; }
         .header-actions { gap: .5rem; }
         .button-sm { padding-inline: 1rem; }
@@ -388,7 +392,7 @@
         .steps { grid-template-columns: repeat(3, 1fr); }
         .status-grid { grid-template-columns: repeat(2, 1fr); }
       }
-      @media (max-width: 700px) {
+      @media (max-width: 900px) {
         .demo-modal { width: calc(100% - .75rem); max-height: calc(100vh - .75rem); overflow-x: hidden; }
         .demo-modal .modal-header { height: 3.35rem; padding-inline: .85rem; }
         .dashboard { grid-template-columns: minmax(0, 1fr); background: var(--card); min-height: auto; }
@@ -526,11 +530,11 @@
             <div>
               <p class="section-kicker">What's ready today</p>
               <h2 class="section-title">An honest look at where we are</h2>
-              <p class="section-intro">Try the demo without signing in, with fake incoming texts, replies, plans and stats. Real SMS and live billing are not connected yet.</p>
+              <p class="section-intro">Try the preview without signing in — sample incoming texts, AI replies, plans, and stats. Real SMS and live billing are not connected yet.</p>
             </div>
             <ul class="status-list">
-              <li class="status-row"><span class="status-icon ready"></span><strong>Guest demo dashboard</strong><span class="status-note ready">No sign-in required</span></li>
-              <li class="status-row"><span class="status-icon ready"></span><strong>Fake texts, replies and stats</strong><span class="status-note ready">Ready to test</span></li>
+              <li class="status-row"><span class="status-icon ready"></span><strong>Guest preview dashboard</strong><span class="status-note ready">No sign-in required</span></li>
+              <li class="status-row"><span class="status-icon ready"></span><strong>Sample texts, replies &amp; stats</strong><span class="status-note ready">Ready to test</span></li>
               <li class="status-row"><span class="status-icon ready"></span><strong>Plan tiers &amp; demo checkout</strong><span class="status-note ready">Simulated — no charge</span></li>
               <li class="status-row"><span class="status-icon pending"></span><strong>Live SMS texting</strong><span class="status-note">Not connected yet</span></li>
               <li class="status-row"><span class="status-icon pending" id="home-ai-icon"></span><strong>AI auto-replies</strong><span class="status-note" id="home-ai-note">Checking AI responder…</span></li>
@@ -555,7 +559,7 @@
         <div class="footer-inner mx-auto max-w-6xl px-4">
           <a class="brand" href="#"><img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />HollerFast</a>
           <div class="footer-meta">
-            <p>Questions? Email <a class="footer-email" href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a></p>
+            <p>Questions? Email <a class="footer-email" href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a> · <button type="button" id="open-legal-btn" style="border:0;background:transparent;padding:0;font:inherit;color:var(--muted-foreground);text-decoration:underline;cursor:pointer">Privacy &amp; Terms</button></p>
             <p>Early preview. Sample data only — no messages are sent to real customers.</p>
           </div>
         </div>
@@ -593,7 +597,7 @@
           </div>
           <p class="cloud-save-status" id="cloud-save-status" role="status"></p>
           <details class="demo-scenario-details" id="demo-scenario-details">
-            <summary>Load a sample scenario</summary>
+            <summary>Add a sample scenario (prepends to Inbox)</summary>
             <div class="demo-scenario-bar">
               <label for="scenario-select">Scenario
                 <select id="scenario-select">
@@ -695,13 +699,35 @@
       </form>
     </dialog>
 
+    <dialog class="auth-modal" id="legal-modal">
+      <div class="modal-header">
+        <strong>Privacy &amp; Terms</strong>
+        <button class="modal-close" type="button" data-close="legal-modal" aria-label="Close">×</button>
+      </div>
+      <div class="auth-body" style="display:grid;gap:.85rem;font-size:.875rem;line-height:1.55">
+        <div>
+          <h3 style="margin-bottom:.25rem">Early Preview Privacy</h3>
+          <p style="color:var(--muted-foreground)">Guest preview data is stored only in your browser. If you create an account, your company setup and conversations are stored privately under your login and never shared with other businesses. No real SMS messages are sent to customers during this preview.</p>
+        </div>
+        <div>
+          <h3 style="margin-bottom:.25rem">Simulated Billing</h3>
+          <p style="color:var(--muted-foreground)">Checkout in this preview is simulated — no real card is charged. Full card numbers and CVCs are discarded immediately; only card brand, last 4 digits, and expiration are kept for display.</p>
+        </div>
+        <div>
+          <h3 style="margin-bottom:.25rem">Early Preview Terms</h3>
+          <p style="color:var(--muted-foreground)">AI replies are automated suggestions for preview/evaluation only and should not replace licensed plumbing, HVAC, or emergency services (always call 911 or your utility for gas leaks, smoke, or immediate hazards).</p>
+        </div>
+        <p style="color:var(--muted-foreground)">Questions? Email <a class="footer-email" href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>.</p>
+      </div>
+    </dialog>
+
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
       const sampleConversations = [
         { id: "sample-maria", name: "Maria Delgado", subject: "Water leak", stage: "Qualified", unread: false, priority: true, estimatedValue: 425, followUp: "", messages: [
           ["in", "There's water pooling under my kitchen sink. Can someone come today?"],
-          ["out", "We have an opening today between 1:00 and 3:00 PM."],
-          ["in", "Yes please, hold it for me."]
+          ["out", "Sorry to hear about the leak, Maria. I've flagged this for our team to review right away. What's the best address and phone number to reach you?"],
+          ["in", "418 Oak Ave, 555-0148 — thank you!"]
         ]},
         { id: "sample-james", name: "James Walker", subject: "No heat", stage: "Contacted", unread: false, priority: false, estimatedValue: 650, followUp: "", messages: [
           ["in", "The house is cold and the furnace will not start."],
@@ -1169,7 +1195,7 @@
         activeConversation = 0;
         inboxQuery = "";
         updateProfileBar();
-        setCloudSaveStatus("Guest demo • saved in this browser.");
+        setCloudSaveStatus("");
       }
 
       async function publicAIHeaders() {
@@ -1246,7 +1272,7 @@
               optedOut: false,
               assignedTech: activePerks().techRouting ? suggestTechByTrade(`${subject} ${message}`) : "",
               paymentRequests: [],
-              estimatedValue: 350,
+              estimatedValue: 0,
               followUp: "",
               messages: []
             };
@@ -1322,7 +1348,7 @@
               <div class="thread-header">
                 <div>
                   <h3>${escapeHtml(conversation.name)}</h3>
-                  <p>${escapeHtml(conversation.subject)} · Est. ${formatMoney(conversation.estimatedValue)}${conversation.followUp ? ` · Follow-up ${readableDate(conversation.followUp)}` : ""}</p>
+                  <p>${escapeHtml(conversation.subject)} · ${conversation.estimatedValue > 0 ? `Est. ${formatMoney(conversation.estimatedValue)}` : "Est. TBD"}${conversation.followUp ? ` · Follow-up ${readableDate(conversation.followUp)}` : ""}</p>
                 </div>
                 <div class="thread-actions">
                   <select class="thread-stage" id="thread-stage" aria-label="Lead stage">${stageOptions(conversation.stage)}</select>
@@ -1783,7 +1809,7 @@
         const pipelineValue = conversations
           .filter(conversation => !["Booked", "Closed"].includes(conversation.stage))
           .reduce((total, conversation) => total + conversation.estimatedValue, 0);
-        const recent = conversations.slice().reverse().slice(0, 5).map(conversation => {
+        const recent = conversations.slice(0, 5).map(conversation => {
           const lastMessage = conversation.messages[conversation.messages.length - 1];
           return `<p><strong>${escapeHtml(conversation.name)}</strong> — ${lastMessage?.[0] === "in" ? "waiting for your reply" : "you replied"} · ${escapeHtml(conversation.subject)}</p>`;
         }).join("");
@@ -1819,7 +1845,7 @@
             <article class="lead-card">
               <div>
                 <h3>${escapeHtml(conversation.name)} · ${escapeHtml(conversation.subject)}</h3>
-                <p>Estimated job value: ${formatMoney(conversation.estimatedValue)}${conversation.followUp ? ` · Follow-up ${readableDate(conversation.followUp)}` : ""}</p>
+                <p>Estimated job value: ${conversation.estimatedValue > 0 ? formatMoney(conversation.estimatedValue) : "TBD"}${conversation.followUp ? ` · Follow-up ${readableDate(conversation.followUp)}` : ""}</p>
               </div>
               <div class="lead-controls">
                 <label>Stage<select aria-label="Stage for ${escapeHtml(conversation.name)}" data-lead-stage="${escapeHtml(conversation.id)}">${stageOptions(conversation.stage)}</select></label>
@@ -2002,7 +2028,7 @@
             ${canAddSeat ? `
               <form class="team-add-form" id="team-add-form">
                 <input id="team-member-name" type="text" required maxlength="40" placeholder="Name (e.g. Mike)">
-                <select id="team-member-role">
+                <select id="team-member-role" aria-label="Team member role">
                   <option>Plumbing Tech</option>
                   <option>HVAC Tech</option>
                   <option>Dispatcher</option>
@@ -2011,7 +2037,7 @@
                 <button class="button button-sm button-outline" type="submit">Add seat</button>
               </form>
             ` : `
-              <p class="demo-tools-description">${perks.id === "growth" ? "Growth includes up to 3 team logins. Upgrade to Pro for unlimited team logins." : "Your current plan includes 1 user seat. Upgrade to Growth for 3 seats or Pro for unlimited."}</p>
+              <p class="demo-tools-description">${billing.teamMembers.length > maxSeats ? `Over your current plan limit (${billing.teamMembers.length} / ${maxSeats} seats). Remove extra teammates or upgrade to keep everyone active.` : perks.id === "growth" ? "Growth includes up to 3 tech & office logins. Upgrade to Pro for unlimited." : "Your current plan includes 1 tech login. Upgrade to Growth for 3 or Pro for unlimited."}</p>
               <button class="button button-sm button-outline" type="button" id="upgrade-seats-btn" style="justify-self:start">Upgrade for more seats</button>
             `}
           </section>
@@ -2221,7 +2247,7 @@
         const activePerksHtml = `
           <section class="billing-box" style="margin-bottom:1rem">
             <div class="perk-panel-head" style="margin-bottom:.45rem">
-              <h3 style="margin:0">Active perks on ${escapeHtml(perks.name)}</h3>
+              <h3 style="margin:0">Active perks on ${escapeHtml(perks.name)}${billing.status === "canceled" ? " (plan canceled)" : ""}</h3>
               <span class="perk-meter">${escapeHtml(aiText)} · ${escapeHtml(seatText)}</span>
             </div>
             <div class="conversation-badges" style="margin-top:0">
@@ -2333,6 +2359,7 @@
 
       function renderView(view) {
         currentView = view;
+        demoModal.scrollTop = 0;
         const titles = { inbox: "Inbox", stats: "My stats", leads: "Leads", appointments: "Appointments", followups: "Follow-ups", billing: "Billing & plans", settings: "Company setup" };
         document.querySelectorAll("[data-view]").forEach(button => button.classList.toggle("active", button.dataset.view === view));
         document.querySelector(".dashboard-heading .dashboard-title").textContent = titles[view] || "Inbox";
@@ -2466,6 +2493,10 @@
       });
 
       document.getElementById("reset-demo").addEventListener("click", resetDemoData);
+
+      document.getElementById("open-legal-btn")?.addEventListener("click", () => {
+        document.getElementById("legal-modal").showModal();
+      });
 
       document.getElementById("profile-plan-badge").addEventListener("click", () => {
         renderView("billing");
