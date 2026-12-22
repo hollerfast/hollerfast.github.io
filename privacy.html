@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="HollerFast Privacy Policy — how we collect, use, protect, and delete information, including SMS/A2P 10DLC messaging privacy practices." />
+    <meta name="robots" content="index, follow" />
+    <link rel="canonical" href="https://hollerfast.github.io/privacy.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48x48.png" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96x96.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192x192.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <meta name="theme-color" content="#16805b" />
+    <title>Privacy Policy — HollerFast</title>
+    <style>
+      :root {
+        --background: #ffffff;
+        --foreground: #17211b;
+        --muted: #edf1ed;
+        --muted-foreground: #667169;
+        --border: #dfe6df;
+        --surface: #f6f8f5;
+        --card: #ffffff;
+        --primary: #16805b;
+        --forest: #183b2b;
+        --accent: #e3eee7;
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body { margin: 0; font-family: Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--foreground); background: var(--surface); line-height: 1.65; }
+      a { color: var(--primary); text-decoration: underline; text-underline-offset: 2px; }
+      a:hover { color: var(--forest); }
+      .header { position: sticky; top: 0; z-index: 30; height: 4rem; display: flex; align-items: center; border-bottom: 1px solid var(--border); background: rgba(255,255,255,.94); backdrop-filter: blur(8px); }
+      .container { width: 100%; max-width: 56rem; margin-inline: auto; padding-inline: 1.25rem; }
+      .header-inner { width: 100%; max-width: 72rem; margin-inline: auto; padding-inline: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .brand { display: inline-flex; align-items: center; gap: .55rem; font-size: 1.1rem; font-weight: 800; letter-spacing: -.02em; color: var(--foreground); text-decoration: none; }
+      .brand-mark { width: 2.15rem; height: 2.15rem; display: block; flex-shrink: 0; border-radius: .5rem; }
+      .back-link { font-size: .875rem; font-weight: 700; color: var(--foreground); text-decoration: none; border: 1px solid var(--border); background: var(--card); border-radius: .5rem; padding: .5rem .85rem; }
+      .back-link:hover { background: var(--muted); color: var(--foreground); }
+      main { padding-block: 3rem 4rem; }
+      .doc { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: clamp(1.5rem, 4vw, 3rem); box-shadow: 0 10px 30px rgba(24,59,43,.05); }
+      .doc-kicker { display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--primary); background: var(--accent); padding: .25rem .7rem; border-radius: 999px; }
+      h1 { margin: .85rem 0 .4rem; font-size: clamp(1.9rem, 4vw, 2.6rem); line-height: 1.12; letter-spacing: -.035em; }
+      .meta { margin: 0 0 1.75rem; font-size: .9rem; color: var(--muted-foreground); }
+      .summary-box { border: 1px solid #c6dfd1; background: var(--surface); border-radius: .75rem; padding: 1.1rem 1.25rem; margin-bottom: 2rem; font-size: .925rem; }
+      .summary-box strong { color: var(--forest); }
+      .summary-box ul { margin: .5rem 0 0; padding-left: 1.2rem; }
+      .toc { display: flex; flex-wrap: wrap; gap: .5rem .9rem; font-size: .85rem; padding-bottom: 1.5rem; margin-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+      .toc a { color: var(--muted-foreground); font-weight: 600; text-decoration: none; }
+      .toc a:hover { color: var(--primary); text-decoration: underline; }
+      h2 { margin: 2rem 0 .65rem; font-size: 1.3rem; letter-spacing: -.02em; scroll-margin-top: 5.5rem; }
+      h3 { margin: 1.1rem 0 .35rem; font-size: 1rem; color: var(--forest); }
+      p { margin: 0 0 .9rem; }
+      ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+      li { margin-bottom: .4rem; }
+      .callout { border-left: 4px solid var(--primary); background: var(--accent); padding: .9rem 1.1rem; border-radius: 0 .5rem .5rem 0; margin: 1rem 0 1.25rem; font-size: .925rem; }
+      .doc-table { width: 100%; border-collapse: collapse; margin: .75rem 0 1.25rem; font-size: .875rem; }
+      .doc-table th, .doc-table td { border: 1px solid var(--border); padding: .6rem .75rem; text-align: left; vertical-align: top; }
+      .doc-table th { background: var(--surface); font-weight: 700; }
+      .table-wrap { overflow-x: auto; }
+      footer { border-top: 1px solid var(--border); background: var(--card); }
+      .footer-inner { max-width: 72rem; margin-inline: auto; padding: 1.5rem 1rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; font-size: .875rem; color: var(--muted-foreground); }
+      .footer-links { display: flex; flex-wrap: wrap; gap: 1rem; }
+      .footer-links a { color: var(--muted-foreground); font-weight: 600; text-decoration: none; }
+      .footer-links a:hover { color: var(--primary); text-decoration: underline; }
+    </style>
+  </head>
+  <body>
+    <header class="header">
+      <div class="header-inner">
+        <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />HollerFast</a>
+        <a class="back-link" href="index.html">← Back to home</a>
+      </div>
+    </header>
+
+    <main>
+      <div class="container">
+        <article class="doc">
+          <span class="doc-kicker">Legal</span>
+          <h1>Privacy Policy</h1>
+          <p class="meta"><strong>Effective date:</strong> December 22, 2026 &nbsp;·&nbsp; <strong>Last updated:</strong> December 22, 2026 &nbsp;·&nbsp; Applies to <strong>https://hollerfast.github.io/</strong></p>
+
+          <div class="summary-box">
+            <strong>Plain-English summary</strong>
+            <ul>
+              <li>HollerFast is currently an <strong>early preview</strong>. No real SMS messages are sent to real customers during this preview, and checkout is simulated (no real payment cards are charged).</li>
+              <li>We do <strong>not</strong> sell your personal data, run ad trackers, or share SMS opt-in data with third parties for marketing.</li>
+              <li>Please <strong>do not enter</strong> real credit card numbers, Social Security numbers, passwords from other sites, or sensitive medical/financial data into the preview.</li>
+              <li>You can request a copy or deletion of your account data anytime by emailing <a href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>.</li>
+            </ul>
+          </div>
+
+          <nav class="toc" aria-label="Privacy policy sections">
+            <a href="#who-we-are">1. Who we are</a>
+            <a href="#what-we-collect">2. What we collect</a>
+            <a href="#how-we-use">3. How we use data</a>
+            <a href="#sms-privacy">4. SMS &amp; A2P 10DLC privacy</a>
+            <a href="#ai-processing">5. AI processing</a>
+            <a href="#third-parties">6. Service providers</a>
+            <a href="#storage-security">7. Storage &amp; security</a>
+            <a href="#retention">8. Retention &amp; deletion</a>
+            <a href="#your-rights">9. Your rights</a>
+            <a href="#children">10. Children's privacy</a>
+            <a href="#changes">11. Changes &amp; contact</a>
+          </nav>
+
+          <h2 id="who-we-are">1. Who we are</h2>
+          <p>This Privacy Policy explains how <strong>HollerFast</strong> ("we," "us," or "our") handles information when you visit <a href="https://hollerfast.github.io/">hollerfast.github.io</a>, try the interactive demo, create an account, or contact us about pilot access. If you have questions or privacy requests, reach us at <a href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>.</p>
+
+          <h2 id="what-we-collect">2. Information we collect</h2>
+          <p>We only collect information needed to operate the preview, save your demo workspace, generate sample AI draft replies, and respond to inquiries:</p>
+          <div class="table-wrap">
+            <table class="doc-table">
+              <thead>
+                <tr>
+                  <th>Category</th>
+                  <th>Examples</th>
+                  <th>Where it lives</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Guest preview data</strong></td>
+                  <td>Sample threads, company setup fields, and demo preferences you edit without signing in.</td>
+                  <td>Your browser's local storage only (<code>localStorage</code>). We cannot view it unless you click a button that sends text to our AI endpoint.</td>
+                </tr>
+                <tr>
+                  <td><strong>Account &amp; workspace data</strong></td>
+                  <td>Email address, encrypted login credentials (managed by our auth provider), company name, service area, hours, FAQs, demo messages, leads, appointments, follow-ups, team login labels, and demo plan state.</td>
+                  <td>Cloud database (Supabase) protected by per-account access rules (Row Level Security).</td>
+                </tr>
+                <tr>
+                  <td><strong>Demo checkout display fields</strong></td>
+                  <td>Name on card, card brand, last 4 digits, and expiration date from the simulated checkout form.</td>
+                  <td>Stored only for demo UI display. Full card numbers and CVCs are discarded immediately in your browser and are never saved or charged.</td>
+                </tr>
+                <tr>
+                  <td><strong>Active device identifiers</strong></td>
+                  <td>A randomly generated browser device ID, basic device label (e.g. desktop/mobile browser), and last-seen timestamp to enforce plan device limits.</td>
+                  <td>Your browser's local storage and your account record in Supabase.</td>
+                </tr>
+                <tr>
+                  <td><strong>Rate-limiting &amp; network data</strong></td>
+                  <td>Your IP address and request timestamp when calling the AI reply endpoint, used temporarily in memory to prevent abuse.</td>
+                  <td>Short-lived in-memory counter on our serverless edge worker (not persisted by our application code). Hosting providers also maintain standard server logs.</td>
+                </tr>
+                <tr>
+                  <td><strong>Email inquiries</strong></td>
+                  <td>Your email address, name, and message when you email us for pilot access or support.</td>
+                  <td>Our email inbox (Gmail) until the inquiry is resolved or you ask us to delete it.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p><strong>Cookies &amp; trackers:</strong> We do <strong>not</strong> use third-party advertising cookies, marketing pixels, or cross-site analytics trackers. We use essential browser storage (<code>localStorage</code> and <code>sessionStorage</code>) solely for guest preview state, optional "Remember me" sign-in persistence, and active-device sync.</p>
+
+          <h2 id="how-we-use">3. How we use information</h2>
+          <ul>
+            <li>Provide, display, and sync your HollerFast preview workspace across your signed-in devices.</li>
+            <li>Generate automated AI draft replies when you click reply/generate in the demo.</li>
+            <li>Enforce plan limits, device caps, and rate limits to protect the service from abuse or excessive usage.</li>
+            <li>Respond to pilot access requests, support messages, and legal/privacy requests.</li>
+            <li>Comply with applicable laws and prevent fraud, security incidents, or harmful misuse.</li>
+          </ul>
+          <p>We do <strong>not</strong> sell your personal information, and we do <strong>not</strong> share it for cross-context behavioral advertising.</p>
+
+          <h2 id="sms-privacy">4. SMS &amp; A2P 10DLC messaging privacy</h2>
+          <p>Real SMS messaging is <strong>not active</strong> during this early preview. When real SMS functionality is enabled for approved pilot or paid business accounts, the following commitments apply:</p>
+          <div class="callout">
+            <strong>No sharing of SMS opt-in data:</strong> No mobile information, phone numbers, or text messaging originator opt-in data and consent will be shared with or sold to third parties or affiliates for marketing or promotional purposes. All data-sharing categories in this policy exclude text messaging originator opt-in data and consent; this information will not be shared with any third parties, except with telecommunications carriers and messaging service providers strictly as required to deliver the text messages you requested.
+          </div>
+          <ul>
+            <li><strong>Opt-in consent:</strong> End-user texts are only sent when a customer initiates contact or provides clear, documented consent to receive messages from the participating business.</li>
+            <li><strong>Opt-out &amp; help:</strong> Recipients can reply <strong>STOP</strong> (or UNSUBSCRIBE, CANCEL, END, QUIT) at any time to stop receiving automated messages, <strong>START</strong> to resume, or <strong>HELP</strong> for assistance.</li>
+            <li><strong>Message details:</strong> Message frequency varies depending on customer inquiries and service updates. Message and data rates may apply.</li>
+            <li><strong>Business customers as data controllers:</strong> Plumbing, HVAC, and service businesses using HollerFast are responsible for how they collect and manage their own customers' phone numbers and consent.</li>
+          </ul>
+
+          <h2 id="ai-processing">5. Automated AI processing</h2>
+          <p>When you generate a reply inside the demo, the relevant conversation history (up to the most recent 16 messages) and your company setup fields (such as services, hours, service area, dispatch fee, and FAQs) are sent over HTTPS to our Cloudflare Worker and processed by Cloudflare Workers AI (Meta Llama models) to draft a suggested response.</p>
+          <p>Safety-critical messages (such as gas leaks, carbon monoxide, toxic chemical fumes, electrical/smoke hazards, raw sewage, or active flooding) are intercepted by rule-based logic and do not rely on the AI model to respond. Because AI processing is handled by third-party cloud infrastructure, <strong>do not submit confidential, regulated, or sensitive personal data</strong> (such as SSNs, medical info, or real payment card numbers) in demo chats.</p>
+
+          <h2 id="third-parties">6. Service providers we rely on</h2>
+          <p>We share data only with the infrastructure providers needed to run HollerFast:</p>
+          <ul>
+            <li><strong>GitHub Pages</strong> — hosts this static website and legal pages.</li>
+            <li><strong>Supabase</strong> — provides user authentication, database storage, and live cross-device sync for signed-in accounts.</li>
+            <li><strong>Cloudflare Workers &amp; Workers AI</strong> — runs the API endpoint, temporary abuse rate limiting, and AI draft generation.</li>
+            <li><strong>Future SMS carrier/provider (e.g., Twilio or Telnyx)</strong> — will only be used once real SMS messaging is enabled for approved pilot/paid accounts.</li>
+          </ul>
+          <p>Each provider processes data under its own security and privacy terms. We may also disclose information if required by law, court order, or valid government request, or to protect the rights, safety, or property of users, the public, or HollerFast.</p>
+
+          <h2 id="storage-security">7. Storage &amp; security</h2>
+          <p>We use reasonable technical safeguards including HTTPS encryption in transit, per-user database Row Level Security (RLS) so accounts cannot read other accounts' data, password hashing managed by Supabase Auth, strict origin checks and rate limits on our API endpoint, and output filtering (including CSV formula protection and immediate discarding of demo card numbers/CVCs).</p>
+          <p>No online service can guarantee 100% security. You are responsible for keeping your login password confidential and choosing a strong, unique password.</p>
+
+          <h2 id="retention">8. Retention &amp; deleting your data</h2>
+          <ul>
+            <li><strong>Guest preview data:</strong> Stored only in your browser until you click <em>Reset demo</em> or clear your browser storage.</li>
+            <li><strong>Signed-in accounts:</strong> Retained while your account remains active. Clicking <em>Reset demo</em> resets your workspace data (inbox, leads, appointments, follow-ups, setup, demo billing, and integrations) back to sample defaults.</li>
+            <li><strong>Full account deletion:</strong> Email <a href="mailto:dylonmarks@gmail.com?subject=HollerFast%20Data%20Deletion%20Request">dylonmarks@gmail.com</a> from your account email address and we will permanently delete your account and stored profile data within 30 days (usually much faster).</li>
+            <li><strong>Backups &amp; logs:</strong> Residual data in hosting/infrastructure backups or legal compliance records may persist temporarily per provider retention schedules before being overwritten.</li>
+          </ul>
+
+          <h2 id="your-rights">9. Your privacy rights (US state &amp; international)</h2>
+          <p>Depending on where you live (including California under CCPA/CPRA, Colorado, Connecticut, Texas, Virginia, and other jurisdictions), you may have the right to:</p>
+          <ul>
+            <li>Know what personal information we hold about you and request a copy (access/portability).</li>
+            <li>Request correction of inaccurate information.</li>
+            <li>Request deletion of your personal information.</li>
+            <li>Opt out of any "sale" or "sharing" of personal data (we do not sell or share personal data for advertising).</li>
+            <li>Not be discriminated against for exercising your privacy rights.</li>
+          </ul>
+          <p>To exercise any of these rights, email <a href="mailto:dylonmarks@gmail.com?subject=HollerFast%20Privacy%20Request">dylonmarks@gmail.com</a>. We will verify your request (typically by replying to your account email) before acting on it.</p>
+
+          <h2 id="children">10. Children's privacy</h2>
+          <p>HollerFast is built for businesses and adults, and is not directed to anyone under 13 (or under 16 where local law requires). We do not knowingly collect personal information from children. If you believe a child has created an account or sent us information, email <a href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a> and we will promptly delete it.</p>
+
+          <h2 id="changes">11. Changes &amp; contact</h2>
+          <p>We may update this Privacy Policy as HollerFast grows (for example, when real SMS messaging or Stripe payment processing is added). When we do, we will update the "Last updated" date at the top of this page and notify active account holders of material changes by email or in-app notice.</p>
+          <p><strong>Questions or requests:</strong> Email <a href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>. Also see our <a href="terms.html">Terms of Service</a>.</p>
+        </article>
+      </div>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <a class="brand" href="index.html"><img class="brand-mark" src="favicon.svg" alt="" width="34" height="34" />HollerFast</a>
+        <div class="footer-links">
+          <a href="index.html">Home</a>
+          <a href="privacy.html" aria-current="page">Privacy Policy</a>
+          <a href="terms.html">Terms of Service</a>
+          <a href="mailto:dylonmarks@gmail.com">dylonmarks@gmail.com</a>
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
